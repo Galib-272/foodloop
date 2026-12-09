@@ -48,8 +48,10 @@ export function errorResponse(e: unknown) {
   const ref = [raw?.name, raw?.code, raw?.rawCode]
     .filter((x) => (typeof x === 'string' && /^[A-Za-z0-9_]{2,40}$/.test(x) && x !== 'Error') || typeof x === 'number')
     .join(':') || undefined;
+  // TEMPORARY diagnosis of the live sign-in failure (remove after): message with emails, URLs and long tokens stripped.
+  const diag = e instanceof Error ? e.message.replace(/\S+@\S+/g, '[email]').replace(/[a-z]+:\/\/\S+/gi, '[url]').replace(/[A-Za-z0-9_\-.]{32,}/g, '[token]').slice(0, 200) : typeof e;
   return NextResponse.json(
-    { error: { code: 'server_error', message: 'Something went wrong. Please try again.', ref } },
+    { error: { code: 'server_error', message: 'Something went wrong. Please try again.', ref, diag } },
     { status: 500 }
   );
 }
