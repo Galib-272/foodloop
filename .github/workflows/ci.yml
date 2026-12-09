@@ -74,3 +74,40 @@ jobs:
       - name: Server log (on failure)
         if: failure()
         run: tail -n 100 server.log || true
+
+  # Same end-to-end suites, but the app talks to a real libsql server (sqld) through the remote driver used in
+  # production with Turso, so transactions, migrations and the retry logic run on the live code path.
+  e2e-libsql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Start a libsql server
+        run: |
+          curl -sSL -o sqld.txz https://github.com/tursodatabase/libsql/releases/download/libsql-server-v0.24.32/libsql-server-x86_64-unknown-linux-gnu.tar.xz
+          mkdir sqld && tar xJf sqld.txz -C sqld
+          ./sqld/libsql-server-x86_64-unknown-linux-gnu/sqld --db-path "$RUNNER_TEMP/foodloop.sqld" --http-listen-addr 127.0.0.1:8089 > sqld.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -X POST http://127.0.0.1:8089/v2/pipeline -d '{"requests":[{"type":"close"}]}' > /dev/null && break; sleep 1; done
+
+      - name: Build and run the end-to-end checks against it
+        env:
+          TURSO_DATABASE_URL: http://127.0.0.1:8089
+        run: |
+          npm run build
+          npm start -- -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:3000/api/health > /dev/null && break; sleep 1; done
+          curl -s http://localhost:3000/api/health
+          BASE_URL=http://localhost:3000 npm run test:e2e
+
+      - name: Server log (on failure)
+        if: failure()
+        run: tail -n 100 server.log || true

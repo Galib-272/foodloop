@@ -18,10 +18,11 @@ This file tells any AI agent (Claude, Codex, Cursor…) how to work in this repo
 | `npm run test:mcp` | the three MCP servers answer like the web app |
 | `npm run test:ocr` | photo OCR (Tesseract) + AI extraction fill a donation correctly |
 | `npm run build` | production build works |
-| `npm run test:e2e` | 67 end-to-end checks against a running build (`npm run db:init && npm start` first, fresh database) |
+| `npm run test:e2e` | 157 end-to-end checks (every journey and edge case) against a running build (`npm run db:init && npm start` first, fresh database) |
 
-GitHub Actions runs all of these on every push (`.github/workflows/ci.yml`) and checks the live site's
-`/api/health` every 30 minutes (`.github/workflows/uptime.yml`).
+GitHub Actions runs all of these on every push (`.github/workflows/ci.yml`), runs the end-to-end checks a second
+time against a libsql server (the driver path used with Turso in production), signs in to the live site after every
+production deploy (`live-smoke.yml`) and checks the live site's `/api/health` every 30 minutes (`uptime.yml`).
 
 ## Database changes
 Never edit the base schema for an existing table. Add a new entry to `lib/migrations.ts` (append only, new id,
