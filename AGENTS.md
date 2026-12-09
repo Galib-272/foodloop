@@ -18,6 +18,14 @@ This file tells any AI agent (Claude, Codex, Cursor…) how to work in this repo
 | `npm run test:mcp` | the three MCP servers answer like the web app |
 | `npm run test:ocr` | photo OCR (Tesseract) + AI extraction fill a donation correctly |
 | `npm run build` | production build works |
+| `npm run test:e2e` | 67 end-to-end checks against a running build (`npm run db:init && npm start` first, fresh database) |
+
+GitHub Actions runs all of these on every push (`.github/workflows/ci.yml`) and checks the live site's
+`/api/health` every 30 minutes (`.github/workflows/uptime.yml`).
+
+## Database changes
+Never edit the base schema for an existing table. Add a new entry to `lib/migrations.ts` (append only, new id,
+statements safe to run twice). Migrations run automatically on local SQLite and on the live Turso database.
 
 ## Project map
 - `app/`, `components/`, `lib/` — Next.js 13 app (App Router), SQLite locally / Turso in production.

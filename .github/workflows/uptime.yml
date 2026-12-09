@@ -1,0 +1,37 @@
+# Checks the live site every 30 minutes. A failed run means the site or its database is down, and GitHub emails
+# the repository owner (Settings → Notifications → Actions). Run it by hand from the Actions tab at any time.
+name: Uptime
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://foodloop-beta.vercel.app
+    steps:
+      - name: Health check
+        run: |
+          for attempt in 1 2 3; do
+            body=$(curl -s --max-time 20 -w '\n%{http_code}' "$SITE/api/health") || true
+            code=$(echo "$body" | tail -n1)
+            json=$(echo "$body" | sed '$d')
+            echo "attempt $attempt: HTTP $code $json"
+            if [ "$code" = "200" ] && echo "$json" | grep -q '"ok":true'; then exit 0; fi
+            sleep 20
+          done
+          echo "::error::FoodLoop is down or its database is not healthy ($SITE/api/health)"
+          exit 1
+
+      - name: Home page
+        run: |
+          code=$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' "$SITE/")
+          echo "home page: HTTP $code"
+          test "$code" = "200"
