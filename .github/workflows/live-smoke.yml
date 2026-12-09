@@ -1,0 +1,37 @@
+# Signs in to the live site with each demo account and opens a few pages, to confirm a deploy really works for
+# users (the uptime check only reads /api/health). Run it from the Actions tab after a deploy.
+name: Live smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://foodloop-beta.vercel.app
+    steps:
+      - name: Health
+        run: curl -s --max-time 20 "$SITE/api/health"; echo
+
+      - name: Sign in with every demo account
+        run: |
+          fail=0
+          for role in donor recipient volunteer admin; do
+            jar=$(mktemp)
+            out=$(curl -s --max-time 30 -c "$jar" -w '\n%{http_code}' -X POST "$SITE/api/auth/login" \
+              -H 'content-type: application/json' \
+              -d "{\"email\":\"$role@foodsphere.test\",\"password\":\"Demo@1234\"}")
+            code=$(echo "$out" | tail -n1); body=$(echo "$out" | sed '$d')
+            echo "$role login: HTTP $code $body"
+            if [ "$code" != "200" ]; then fail=1; continue; fi
+            me=$(curl -s --max-time 20 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE/api/auth/me")
+            app=$(curl -s --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE/app")
+            echo "$role /api/auth/me: HTTP $me, /app: HTTP $app"
+            [ "$me" = "200" ] && [ "$app" = "200" ] || fail=1
+          done
+          exit $fail
