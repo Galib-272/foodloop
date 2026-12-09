@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 8
     env:
       SITE: https://foodloop-beta.vercel.app
-      JARS: ${{ runner.temp }}/jars
+      JARS: /tmp/foodloop-jars
     steps:
       - name: Health
         run: |
