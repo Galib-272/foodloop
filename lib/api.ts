@@ -48,10 +48,8 @@ export function errorResponse(e: unknown) {
   const ref = [raw?.name, raw?.code, raw?.rawCode]
     .filter((x) => (typeof x === 'string' && /^[A-Za-z0-9_]{2,40}$/.test(x) && x !== 'Error') || typeof x === 'number')
     .join(':') || undefined;
-  // TEMPORARY diagnosis of the live sign-in failure (remove after): message with emails, URLs and long tokens stripped.
-  const diag = e instanceof Error ? e.message.replace(/\S+@\S+/g, '[email]').replace(/[a-z]+:\/\/\S+/gi, '[url]').replace(/[A-Za-z0-9_\-.]{32,}/g, '[token]').slice(0, 200) : typeof e;
   return NextResponse.json(
-    { error: { code: 'server_error', message: 'Something went wrong. Please try again.', ref, diag, rl: lastRateLimitError } },
+    { error: { code: 'server_error', message: 'Something went wrong. Please try again.', ref } },
     { status: 500 }
   );
 }
@@ -103,7 +101,6 @@ export function handle<C = unknown>(fn: (req: Request, ctx: C) => Promise<unknow
  * (an in-memory counter would reset per instance on Vercel). The IP is stored only as a short hash.
  * If the database cannot be reached the request is allowed (fail open) and the error is logged.
  */
-let lastRateLimitError = ''; // TEMPORARY diagnosis
 export function rateLimit(req: Request, key: string, limit: number, windowMs: number) {
   const ip =
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
@@ -114,19 +111,18 @@ export function rateLimit(req: Request, key: string, limit: number, windowMs: nu
   let count = 0;
   try {
     const db = getDb();
-    count = Number(
-      db.prepare(
-        `INSERT INTO rate_limits (key, count, reset_at) VALUES (?, 1, ?)
-         ON CONFLICT(key) DO UPDATE SET
-           count = CASE WHEN rate_limits.reset_at <= ? THEN 1 ELSE rate_limits.count + 1 END,
-           reset_at = CASE WHEN rate_limits.reset_at <= ? THEN ? ELSE rate_limits.reset_at END
-         RETURNING count`
-      ).get(k, now + windowMs, now, now, now + windowMs)?.count ?? 0
-    );
+    // A plain write, then a separate read: Turso Cloud ends the driver's stream after a write that returns rows
+    // (INSERT ... RETURNING read with .get()), which broke every later query on that server instance.
+    db.prepare(
+      `INSERT INTO rate_limits (key, count, reset_at) VALUES (?, 1, ?)
+       ON CONFLICT(key) DO UPDATE SET
+         count = CASE WHEN rate_limits.reset_at <= ? THEN 1 ELSE rate_limits.count + 1 END,
+         reset_at = CASE WHEN rate_limits.reset_at <= ? THEN ? ELSE rate_limits.reset_at END`
+    ).run(k, now + windowMs, now, now, now + windowMs);
+    count = Number(db.prepare('SELECT count FROM rate_limits WHERE key = ?').get(k)?.count ?? 0);
     if (Math.random() < 0.02) db.prepare('DELETE FROM rate_limits WHERE reset_at < ?').run(now - 3_600_000);
   } catch (e) {
     console.error('[rate-limit] could not record attempt; allowing request', e instanceof Error ? e.message : e);
-    lastRateLimitError = e instanceof Error ? e.message.slice(0, 200) : String(e); // TEMPORARY diagnosis
     return;
   }
   if (count > limit) {

@@ -17,6 +17,8 @@ export interface Statement {
   all(...params: unknown[]): Row[];
 }
 
+type RawDb = Database; // the libsql driver has the same synchronous API
+
 export interface Database {
   exec(sql: string): void;
   prepare(sql: string): Statement;
@@ -323,8 +325,10 @@ function openLocal(): Database {
  */
 function openRemote(url: string, authToken?: string): Database {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const Libsql = require('libsql') as new (url: string, opts?: { authToken?: string }) => Database;
-  const raw = new Libsql(url, authToken ? { authToken } : {});
+  const Libsql = require('libsql') as new (url: string, opts?: { authToken?: string }) => RawDb;
+  const connect = () => new Libsql(url, authToken ? { authToken } : {});
+  let raw = connect();
+  let inTx = false;
   // Make remote rows look exactly like local SQLite rows:
   // libsql adds a `_metadata` field, and the server returns columns named after SQL keywords in capitals
   // (e.g. `action` -> `ACTION`). All our columns are lowercase, so all-capital keys are lowercased.
@@ -339,15 +343,41 @@ function openRemote(url: string, authToken?: string): Database {
     }
     return r;
   };
+  /**
+   * The driver keeps one Hrana stream open per connection. Turso Cloud can drop that stream (idle timeout,
+   * a server move, or after some statements), and every later statement on the same connection then fails
+   * with "stream not found" until the server instance restarts. So on a stream error: reconnect, and retry the
+   * statement once — but never inside a transaction, whose earlier statements were lost with the stream.
+   */
+  const streamLost = (e: unknown) => /stream (not found|expired|closed)|STREAM_EXPIRED|stream is closed/i.test(e instanceof Error ? e.message : String(e));
+  function withRetry<T>(op: () => T): T {
+    try {
+      return op();
+    } catch (e) {
+      if (!streamLost(e)) throw e;
+      console.warn('[db] Turso stream lost; reconnecting', inTx ? '(inside a transaction: not retried)' : '');
+      try { raw.close(); } catch { /* already gone */ }
+      raw = connect();
+      if (inTx) {
+        inTx = false; // the server rolled the transaction back with the stream
+        throw e;
+      }
+      return op();
+    }
+  }
   return {
-    exec: (sql: string) => raw.exec(sql),
+    exec(sql: string) {
+      withRetry(() => raw.exec(sql));
+      if (/^\s*BEGIN\b/i.test(sql)) inTx = true;
+      else if (/^\s*(COMMIT|ROLLBACK|END)\b/i.test(sql)) inTx = false;
+    },
     close: () => raw.close(),
     prepare(sql: string): Statement {
-      const st = raw.prepare(sql);
+      // Prepared on the current connection when run, so a retry after reconnecting uses the new one.
       return {
-        run: (...p: unknown[]) => st.run(...p),
-        get: (...p: unknown[]) => clean(st.get(...p)),
-        all: (...p: unknown[]) => st.all(...p).map((r) => clean(r) as Row),
+        run: (...p: unknown[]) => withRetry(() => raw.prepare(sql).run(...p)),
+        get: (...p: unknown[]) => withRetry(() => clean(raw.prepare(sql).get(...p))),
+        all: (...p: unknown[]) => withRetry(() => raw.prepare(sql).all(...p).map((r) => clean(r) as Row)),
       };
     },
   };
