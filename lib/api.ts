@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { ZodError, type ZodSchema } from 'zod';
 import { getCurrentUser, type SessionUser } from './auth';
 import type { Role } from './constants';
+import { getDb } from './db';
+import { sha256 } from './password';
 
 export class ApiError extends Error {
   constructor(
@@ -55,10 +57,22 @@ export function apiUser(roles?: Role[]): SessionUser {
   return user;
 }
 
-export async function parseBody<T>(req: Request, schema: ZodSchema<T>): Promise<T> {
+/** JSON request bodies larger than this are refused (413) before they are parsed or validated. */
+export const MAX_JSON_BYTES = 1_000_000;
+const tooLarge = () => new ApiError(413, 'too_large', 'The request is too large.');
+
+export async function parseBody<T>(req: Request, schema: ZodSchema<T>, maxBytes = MAX_JSON_BYTES): Promise<T> {
+  if (Number(req.headers.get('content-length') ?? 0) > maxBytes) throw tooLarge();
+  let text: string;
+  try {
+    text = await req.text();
+  } catch {
+    throw badRequest('Request body must be valid JSON.');
+  }
+  if (Buffer.byteLength(text, 'utf8') > maxBytes) throw tooLarge();
   let json: unknown;
   try {
-    json = await req.json();
+    json = JSON.parse(text);
   } catch {
     throw badRequest('Request body must be valid JSON.');
   }
@@ -77,22 +91,36 @@ export function handle<C = unknown>(fn: (req: Request, ctx: C) => Promise<unknow
   };
 }
 
-// Simple in-memory fixed-window rate limiter (per process).
-const buckets = new Map<string, { count: number; reset: number }>();
+/**
+ * Fixed-window rate limiter stored in the database, so every serverless instance shares the same counters
+ * (an in-memory counter would reset per instance on Vercel). The IP is stored only as a short hash.
+ * If the database cannot be reached the request is allowed (fail open) and the error is logged.
+ */
 export function rateLimit(req: Request, key: string, limit: number, windowMs: number) {
   const ip =
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     req.headers.get('x-real-ip') ||
     'local';
-  const k = `${key}:${ip}`;
+  const k = `${key}:${sha256(ip).slice(0, 16)}`;
   const now = Date.now();
-  const b = buckets.get(k);
-  if (!b || b.reset < now) {
-    buckets.set(k, { count: 1, reset: now + windowMs });
+  let count = 0;
+  try {
+    const db = getDb();
+    count = Number(
+      db.prepare(
+        `INSERT INTO rate_limits (key, count, reset_at) VALUES (?, 1, ?)
+         ON CONFLICT(key) DO UPDATE SET
+           count = CASE WHEN rate_limits.reset_at <= ? THEN 1 ELSE rate_limits.count + 1 END,
+           reset_at = CASE WHEN rate_limits.reset_at <= ? THEN ? ELSE rate_limits.reset_at END
+         RETURNING count`
+      ).get(k, now + windowMs, now, now, now + windowMs)?.count ?? 0
+    );
+    if (Math.random() < 0.02) db.prepare('DELETE FROM rate_limits WHERE reset_at < ?').run(now - 3_600_000);
+  } catch (e) {
+    console.error('[rate-limit] could not record attempt; allowing request', e instanceof Error ? e.message : e);
     return;
   }
-  b.count++;
-  if (b.count > limit) {
+  if (count > limit) {
     throw new ApiError(429, 'rate_limited', 'Too many attempts. Please wait a moment and try again.');
   }
 }

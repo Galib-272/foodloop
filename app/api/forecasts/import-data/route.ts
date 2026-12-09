@@ -22,7 +22,7 @@ export const POST = handle(async (req) => {
   const maxBytes = Number(getSetting('csv_max_bytes', String(CSV_MAX_BYTES)));
   const len = Number(req.headers.get('content-length') ?? 0);
   if (len > maxBytes * 2 + 50_000) throw badRequest(`File is too large. The maximum size is ${Math.round(maxBytes / 1024)} KB.`);
-  const body = await parseBody(req, schema);
+  const body = await parseBody(req, schema, maxBytes * 2 + 50_000);
 
   let table: Record<string, string>[];
   let header: string[];
