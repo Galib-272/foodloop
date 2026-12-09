@@ -46,3 +46,46 @@ jobs:
             [ "$me" = "200" ] && [ "$app" = "200" ] || fail=1
           done
           exit $fail
+
+      - name: Every page for every role
+        run: |
+          fail=0
+          declare -A pages=(
+            [public]="/ /docs /about /login /register /privacy /terms"
+            [donor]="/app /app/forecast /app/donations /app/donations/new /app/inventory /app/import /app/history /app/analytics /app/assistant /app/notifications /app/settings /app/help"
+            [recipient]="/app /app/available /app/recommended /app/requests /app/received /app/messages /app/assistant"
+            [volunteer]="/app /app/tasks /app/collections /app/assistant"
+            [admin]="/app/admin /app/admin/model /app/admin/analytics /app/admin/users /app/admin/verifications /app/admin/donations /app/admin/reports /app/admin/settings /app/admin/audit"
+          )
+          for role in public donor recipient volunteer admin; do
+            jar=$(mktemp)
+            if [ "$role" != public ]; then
+              curl -s --max-time 30 -c "$jar" -o /dev/null -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
+                -d "{\"email\":\"$role@foodsphere.test\",\"password\":\"Demo@1234\"}"
+            fi
+            line="$role:"
+            for p in ${pages[$role]}; do
+              code=$(curl -s -L --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE$p")
+              line="$line $p=$code"
+              [ "$code" = "200" ] || fail=1
+            done
+            echo "$line"
+          done
+          exit $fail
+
+      - name: Database transaction on Turso (rolled back, changes nothing)
+        run: |
+          jar=$(mktemp)
+          curl -s --max-time 30 -c "$jar" -o /dev/null -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
+            -d '{"email":"recipient@foodsphere.test","password":"Demo@1234"}'
+          # a donation this recipient has no request on: withdrawing runs BEGIN IMMEDIATE, reads, then rolls back (404)
+          id=""
+          for d in $(curl -s --max-time 30 -b "$jar" "$SITE/api/donations" | jq -r '.donations[].id' | head -20); do
+            n=$(curl -s --max-time 30 -b "$jar" "$SITE/api/donations/$d" | jq '[.requests[]? | select(.status=="pending")] | length')
+            if [ "$n" = "0" ]; then id=$d; break; fi
+          done
+          if [ -z "$id" ]; then echo "no suitable donation to probe; skipping"; exit 0; fi
+          code=$(curl -s --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' -X POST "$SITE/api/donations/$id/withdraw" -H 'content-type: application/json' -d '{}')
+          after=$(curl -s --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE/api/auth/me")
+          echo "transaction probe on donation $id: HTTP $code (expected 404), next query: HTTP $after (expected 200)"
+          test "$code" = "404" && test "$after" = "200"
