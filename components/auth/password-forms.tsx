@@ -31,9 +31,11 @@ export function ForgotForm() {
       <Button type="submit" className="h-11 w-full" disabled={loading}>
         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Send Reset Link
       </Button>
-      <p className="text-xs text-muted-foreground">
-        No email service is configured in this build. In development, the reset link is printed in the terminal running <code>npm run dev</code>.
-      </p>
+      {process.env.NODE_ENV !== 'production' && (
+        <p className="text-xs text-muted-foreground">
+          Development: without an email service, the reset link is printed in the terminal running <code>npm run dev</code>.
+        </p>
+      )}
       <p className="text-center text-sm"><Link href="/login" className="font-semibold text-secondary hover:underline">Back to Sign In</Link></p>
     </form>
   );
