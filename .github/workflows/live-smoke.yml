@@ -1,15 +1,18 @@
 # Signs in to the live site with each demo account and opens a few pages, to confirm a deploy really works for
-# users (the uptime check only reads /api/health). Run it from the Actions tab after a deploy.
+# users (the uptime check only reads /api/health). Runs automatically after every successful Vercel production
+# deploy, and can be run by hand from the Actions tab.
 name: Live smoke test
 
 on:
   workflow_dispatch:
+  deployment_status:
 
 permissions:
   contents: read
 
 jobs:
   live:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
