@@ -49,3 +49,6 @@ automation/n8n/.n8n-data/
 # design and pitch files (kept locally, not in the repo)
 /figma/
 /presentation/
+
+# OCR engine copied from node_modules at build time (scripts/copy-ocr-assets.mjs)
+/public/ocr

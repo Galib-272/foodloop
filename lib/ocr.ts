@@ -36,7 +36,13 @@ async function downscale(file: Blob): Promise<Blob> {
 /** Browser only. Reads the text in a photo; reports progress 0-100. */
 export async function readPhotoText(file: Blob, onProgress?: (pct: number) => void): Promise<{ text: string; confidence: number }> {
   const { createWorker } = await import('tesseract.js'); // loaded only when a donor actually picks a photo
+  // Engine files are served by FoodLoop itself (scripts/copy-ocr-assets.mjs), not a CDN. Absolute URLs are needed
+  // because the worker runs from a blob: URL.
+  const base = `${window.location.origin}/ocr`;
   const worker = await createWorker('eng', 1, {
+    workerPath: `${base}/worker.min.js`,
+    corePath: `${base}/core`,
+    langPath: `${base}/lang`,
     logger: (m: { status: string; progress: number }) => {
       if (m.status === 'recognizing text') onProgress?.(Math.round(m.progress * 100));
     },
