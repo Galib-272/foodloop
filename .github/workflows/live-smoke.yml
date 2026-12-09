@@ -18,6 +18,11 @@ jobs:
       - name: Health
         run: curl -s --max-time 20 "$SITE/api/health"; echo
 
+      - name: Wrong password is refused (reads only)
+        run: |
+          curl -s --max-time 30 -w ' HTTP %{http_code}\n' -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
+            -d '{"email":"donor@foodsphere.test","password":"wrong-password-1"}'
+
       - name: Sign in with every demo account
         run: |
           fail=0

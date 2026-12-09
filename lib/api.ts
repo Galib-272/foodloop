@@ -43,8 +43,13 @@ export function errorResponse(e: unknown) {
     );
   }
   console.error('[api] unexpected error', e);
+  // A short error class/code (e.g. SQLITE_BUSY) helps diagnose production failures; it never contains data.
+  const raw = e as { code?: unknown; name?: unknown; rawCode?: unknown };
+  const ref = [raw?.name, raw?.code, raw?.rawCode]
+    .filter((x) => (typeof x === 'string' && /^[A-Za-z0-9_]{2,40}$/.test(x) && x !== 'Error') || typeof x === 'number')
+    .join(':') || undefined;
   return NextResponse.json(
-    { error: { code: 'server_error', message: 'Something went wrong. Please try again.' } },
+    { error: { code: 'server_error', message: 'Something went wrong. Please try again.', ref } },
     { status: 500 }
   );
 }
