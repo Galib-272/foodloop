@@ -29,7 +29,7 @@
     "mcp:warehouse": "tsx mcp/warehouse-server.ts",
     "test:mcp": "tsx scripts/mcp-test.ts",
     "test:ocr": "npx -y tsx scripts/ocr-test.ts",
-    "test:e2e": "npx -y tsx tests/e2e/run.ts",
+    "test:e2e": "npx -y tsx tests/e2e/run.ts && npx -y tsx tests/e2e/flows.ts",
     "typecheck:mcp": "node --max-old-space-size=6144 node_modules/typescript/bin/tsc -p mcp/tsconfig.json",
     "docs:metrics": "node scripts/docs-metrics.mjs"
   },

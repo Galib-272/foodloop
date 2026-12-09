@@ -3,68 +3,9 @@
    CI:     .github/workflows/ci.yml does the same on every push.
    BASE_URL defaults to http://localhost:3000. Never point this at the live site: it creates and changes data. */
 
-const BASE = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
-if (/vercel\.app|foodloop/i.test(new URL(BASE).hostname)) {
-  console.error('Refusing to run end-to-end tests against a deployed site.');
-  process.exit(2);
-}
-const PASSWORD = 'Demo@1234';
-let fails = 0;
-let passes = 0;
-function ok(cond: unknown, msg: string) {
-  if (cond) passes++;
-  else fails++;
-  console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`);
-}
-
-type Res = { status: number; json: any; text: string; headers: Headers };
-
-/** Minimal browser-like client: keeps the session cookie and uses its own IP so rate limits do not collide. */
-class Client {
-  cookie = '';
-  constructor(public ip: string) {}
-  async req(method: string, path: string, body?: unknown, raw?: string): Promise<Res> {
-    const headers: Record<string, string> = { 'x-forwarded-for': this.ip };
-    if (this.cookie) headers.cookie = this.cookie;
-    if (body !== undefined || raw !== undefined) headers['content-type'] = 'application/json';
-    const r = await fetch(BASE + path, { method, headers, body: raw ?? (body === undefined ? undefined : JSON.stringify(body)), redirect: 'manual' });
-    const set = r.headers.get('set-cookie');
-    if (set) this.cookie = set.split(';')[0];
-    const text = await r.text();
-    let json: any = null;
-    try { json = JSON.parse(text); } catch { /* not JSON */ }
-    return { status: r.status, json, text, headers: r.headers };
-  }
-  get = (p: string) => this.req('GET', p);
-  post = (p: string, b: unknown = {}) => this.req('POST', p, b);
-  patch = (p: string, b: unknown) => this.req('PATCH', p, b);
-}
-
-let ipSeq = 0;
-async function signIn(email: string): Promise<Client> {
-  const c = new Client(`198.51.100.${++ipSeq}`);
-  const r = await c.post('/api/auth/login', { email, password: PASSWORD });
-  if (r.status !== 200) throw new Error(`login failed for ${email}: ${r.status} ${r.text.slice(0, 200)}`);
-  return c;
-}
-
-const inHours = (h: number) => new Date(Date.now() + h * 3600_000).toISOString();
-const SAFETY = ['stored', 'not served', 'deadline verified', 'allergens complete'];
-const donationBody = (over: Record<string, unknown> = {}) => ({
-  item_name: 'E2E vegetable curry',
-  food_category: 'Prepared Food',
-  quantity_available: 25,
-  unit: 'portions',
-  available_from: inHours(0.1),
-  safe_until: inHours(6),
-  storage_requirement: 'ambient',
-  pickup_address: 'House 12, Road 5, Mirpur 10',
-  packaging: 'Sealed food containers',
-  allergens: 'none',
-  contact_method: 'Phone call',
-  safety_checks: SAFETY,
-  ...over,
-});
+import { BASE, Client, donationBody, finish, inHours, ok, signIn } from './lib';
+void BASE;
+void inHours;
 
 async function main() {
   const anon = new Client('198.51.100.250');
@@ -192,9 +133,7 @@ async function main() {
   ok(codes.slice(0, 10).every((c) => c === 401) && codes.slice(10).every((c) => c === 429), `login rate limit: 10 tries, then 429 (${codes.join(',')})`);
   ok((await signIn('recipient2@foodsphere.test')) instanceof Client, 'other users can still sign in while one address is blocked');
 
-  console.log(`\n${passes} passed, ${fails} failed`);
-  console.log(fails ? 'E2E CHECKS FAILED' : 'ALL E2E CHECKS PASSED');
-  process.exit(fails ? 1 : 0);
+  finish('E2E CHECKS');
 }
 
 main().catch((e) => {
