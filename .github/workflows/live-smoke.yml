@@ -1,6 +1,7 @@
-# Signs in to the live site with each demo account and opens a few pages, to confirm a deploy really works for
-# users (the uptime check only reads /api/health). Runs automatically after every successful Vercel production
-# deploy, and can be run by hand from the Actions tab.
+# Checks the live site the way users see it: signs in with each demo account (once each, so the site's own
+# sign-in rate limit is never hit), opens every page per role, probes a database transaction on Turso that rolls
+# back, and warns when the demo data has gone stale. Read-only for the live data.
+# Runs automatically after every successful Vercel production deploy, and by hand from the Actions tab.
 name: Live smoke test
 
 on:
@@ -15,12 +16,15 @@ jobs:
   live:
     if: github.event_name == 'workflow_dispatch' || (github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     env:
       SITE: https://foodloop-beta.vercel.app
+      JARS: ${{ runner.temp }}/jars
     steps:
       - name: Health
-        run: curl -s --max-time 20 "$SITE/api/health"; echo
+        run: |
+          body=$(curl -s --max-time 20 "$SITE/api/health"); echo "$body"
+          echo "$body" | grep -q '"ok":true'
 
       - name: Wrong password is refused
         run: |
@@ -29,27 +33,22 @@ jobs:
           echo "wrong password: HTTP $code"
           test "$code" = "401"
 
-      - name: Sign in with every demo account
+      - name: Sign in with every demo account (once each)
         run: |
-          fail=0
+          mkdir -p "$JARS"; fail=0
           for role in donor recipient volunteer admin; do
-            jar=$(mktemp)
-            out=$(curl -s --max-time 30 -c "$jar" -w '\n%{http_code}' -X POST "$SITE/api/auth/login" \
-              -H 'content-type: application/json' \
-              -d "{\"email\":\"$role@foodsphere.test\",\"password\":\"Demo@1234\"}")
-            code=$(echo "$out" | tail -n1); body=$(echo "$out" | sed '$d')
-            echo "$role login: HTTP $code $body"
-            if [ "$code" != "200" ]; then fail=1; continue; fi
-            me=$(curl -s --max-time 20 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE/api/auth/me")
-            app=$(curl -s -L --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE/app")  # admins are redirected to /app/admin
-            echo "$role /api/auth/me: HTTP $me, /app: HTTP $app"
-            [ "$me" = "200" ] && [ "$app" = "200" ] || fail=1
+            out=$(curl -s --max-time 30 -c "$JARS/$role" -w '\n%{http_code}' -X POST "$SITE/api/auth/login" \
+              -H 'content-type: application/json' -d "{\"email\":\"$role@foodsphere.test\",\"password\":\"Demo@1234\"}")
+            code=$(echo "$out" | tail -n1); echo "$role login: HTTP $code $(echo "$out" | sed '$d')"
+            [ "$code" = "200" ] || fail=1
+            me=$(curl -s --max-time 20 -b "$JARS/$role" -o /dev/null -w '%{http_code}' "$SITE/api/auth/me")
+            echo "$role session: HTTP $me"; [ "$me" = "200" ] || fail=1
           done
           exit $fail
 
       - name: Every page for every role
         run: |
-          fail=0
+          fail=0; : > "$JARS/public"
           declare -A pages=(
             [public]="/ /docs /about /login /register /privacy /terms"
             [donor]="/app /app/forecast /app/donations /app/donations/new /app/inventory /app/import /app/history /app/analytics /app/assistant /app/notifications /app/settings /app/help"
@@ -58,16 +57,10 @@ jobs:
             [admin]="/app/admin /app/admin/model /app/admin/analytics /app/admin/users /app/admin/verifications /app/admin/donations /app/admin/reports /app/admin/settings /app/admin/audit"
           )
           for role in public donor recipient volunteer admin; do
-            jar=$(mktemp)
-            if [ "$role" != public ]; then
-              curl -s --max-time 30 -c "$jar" -o /dev/null -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
-                -d "{\"email\":\"$role@foodsphere.test\",\"password\":\"Demo@1234\"}"
-            fi
             line="$role:"
             for p in ${pages[$role]}; do
-              code=$(curl -s -L --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE$p")
-              line="$line $p=$code"
-              [ "$code" = "200" ] || fail=1
+              code=$(curl -s -L --max-time 30 -b "$JARS/$role" -o /dev/null -w '%{http_code}' "$SITE$p")
+              line="$line $p=$code"; [ "$code" = "200" ] || fail=1
             done
             echo "$line"
           done
@@ -75,30 +68,26 @@ jobs:
 
       - name: Database transaction on Turso (rolled back, changes nothing)
         run: |
-          jar=$(mktemp)
-          curl -s --max-time 30 -c "$jar" -o /dev/null -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
-            -d '{"email":"recipient@foodsphere.test","password":"Demo@1234"}'
-          # Find a donation this recipient has no pending request on (403 = never requested it). Withdrawing then
-          # runs BEGIN IMMEDIATE, reads, finds nothing and rolls back with 404 — nothing changes.
+          # Find a donation the recipient has no pending request on (403 = never requested it). Withdrawing then runs
+          # BEGIN IMMEDIATE, reads, finds nothing and rolls back with 404 — nothing changes.
           id=""
           for d in $(seq 1 40); do
-            out=$(curl -s --max-time 30 -b "$jar" -w '\n%{http_code}' "$SITE/api/donations/$d")
+            out=$(curl -s --max-time 30 -b "$JARS/recipient" -w '\n%{http_code}' "$SITE/api/donations/$d")
             code=$(echo "$out" | tail -n1); body=$(echo "$out" | sed '$d')
             if [ "$code" = "403" ]; then id=$d; break; fi
             if [ "$code" = "200" ] && [ "$(echo "$body" | jq '[.requests[]? | select(.status=="pending")] | length')" = "0" ]; then id=$d; break; fi
           done
           if [ -z "$id" ]; then echo "::error::no donation found for the transaction probe"; exit 1; fi
-          code=$(curl -s --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' -X POST "$SITE/api/donations/$id/withdraw" -H 'content-type: application/json' -d '{}')
-          after=$(curl -s --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE/api/auth/me")
+          code=$(curl -s --max-time 30 -b "$JARS/recipient" -o /dev/null -w '%{http_code}' -X POST "$SITE/api/donations/$id/withdraw" -H 'content-type: application/json' -d '{}')
+          after=$(curl -s --max-time 30 -b "$JARS/recipient" -o /dev/null -w '%{http_code}' "$SITE/api/auth/me")
           echo "transaction probe on donation $id: HTTP $code (expected 404), next query: HTTP $after (expected 200)"
           test "$code" = "404" && test "$after" = "200"
 
       - name: Demo data freshness (warning only)
         run: |
-          jar=$(mktemp)
-          curl -s --max-time 30 -c "$jar" -o /dev/null -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
-            -d '{"email":"admin@foodsphere.test","password":"Demo@1234"}'
-          curl -s --max-time 30 -b "$jar" "$SITE/api/admin/donations" | jq -r '"donations by status: " + ([.donations[]?.status] | group_by(.) | map("\(.[0])=\(length)") | join(" "))'
-          open=$(curl -s --max-time 30 -b "$jar" "$SITE/api/admin/donations" | jq '[.donations[]? | select(.status=="available" or .status=="requested")] | length')
-          echo "open donations a recipient can request: $open"
+          list=$(curl -s --max-time 30 -b "$JARS/admin" "$SITE/api/admin/donations")
+          echo "$list" | jq -r '"donations by status: " + ([.donations[]?.status] | group_by(.) | map("\(.[0])=\(length)") | join(" "))'
+          open=$(echo "$list" | jq '[.donations[]? | select(.status=="available" or .status=="requested")] | length')
+          tasks=$(curl -s --max-time 30 -b "$JARS/volunteer" -L "$SITE/app/tasks" | grep -c 'Accept task' || true)
+          echo "open donations a recipient can request: $open; open volunteer tasks: $tasks"
           if [ "$open" = "0" ]; then echo "::warning::The live demo has no open donations: recipients and volunteers will see empty lists. Refresh the demo data."; fi
