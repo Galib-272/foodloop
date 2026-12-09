@@ -78,14 +78,27 @@ jobs:
           jar=$(mktemp)
           curl -s --max-time 30 -c "$jar" -o /dev/null -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
             -d '{"email":"recipient@foodsphere.test","password":"Demo@1234"}'
-          # a donation this recipient has no request on: withdrawing runs BEGIN IMMEDIATE, reads, then rolls back (404)
+          # Find a donation this recipient has no pending request on (403 = never requested it). Withdrawing then
+          # runs BEGIN IMMEDIATE, reads, finds nothing and rolls back with 404 — nothing changes.
           id=""
-          for d in $(curl -s --max-time 30 -b "$jar" "$SITE/api/donations" | jq -r '.donations[].id' | head -20); do
-            n=$(curl -s --max-time 30 -b "$jar" "$SITE/api/donations/$d" | jq '[.requests[]? | select(.status=="pending")] | length')
-            if [ "$n" = "0" ]; then id=$d; break; fi
+          for d in $(seq 1 40); do
+            out=$(curl -s --max-time 30 -b "$jar" -w '\n%{http_code}' "$SITE/api/donations/$d")
+            code=$(echo "$out" | tail -n1); body=$(echo "$out" | sed '$d')
+            if [ "$code" = "403" ]; then id=$d; break; fi
+            if [ "$code" = "200" ] && [ "$(echo "$body" | jq '[.requests[]? | select(.status=="pending")] | length')" = "0" ]; then id=$d; break; fi
           done
-          if [ -z "$id" ]; then echo "no suitable donation to probe; skipping"; exit 0; fi
+          if [ -z "$id" ]; then echo "::error::no donation found for the transaction probe"; exit 1; fi
           code=$(curl -s --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' -X POST "$SITE/api/donations/$id/withdraw" -H 'content-type: application/json' -d '{}')
           after=$(curl -s --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE/api/auth/me")
           echo "transaction probe on donation $id: HTTP $code (expected 404), next query: HTTP $after (expected 200)"
           test "$code" = "404" && test "$after" = "200"
+
+      - name: Demo data freshness (warning only)
+        run: |
+          jar=$(mktemp)
+          curl -s --max-time 30 -c "$jar" -o /dev/null -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
+            -d '{"email":"admin@foodsphere.test","password":"Demo@1234"}'
+          curl -s --max-time 30 -b "$jar" "$SITE/api/admin/donations" | jq -r '"donations by status: " + ([.donations[]?.status] | group_by(.) | map("\(.[0])=\(length)") | join(" "))'
+          open=$(curl -s --max-time 30 -b "$jar" "$SITE/api/admin/donations" | jq '[.donations[]? | select(.status=="available" or .status=="requested")] | length')
+          echo "open donations a recipient can request: $open"
+          if [ "$open" = "0" ]; then echo "::warning::The live demo has no open donations: recipients and volunteers will see empty lists. Refresh the demo data."; fi
