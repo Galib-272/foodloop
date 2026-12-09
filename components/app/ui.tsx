@@ -149,9 +149,10 @@ export function Notice({ tone = 'info', title, children }: { tone?: 'info' | 'wa
   );
 }
 
-export function Table({ head, children, empty }: { head: React.ReactNode[]; children: React.ReactNode; empty?: React.ReactNode }) {
+export function Table({ head, children, empty, label = 'Table' }: { head: React.ReactNode[]; children: React.ReactNode; empty?: React.ReactNode; label?: string }) {
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    // focusable so keyboard users can scroll a wide table sideways
+    <div className="overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0} role="region" aria-label={label}>
       <table className="w-full min-w-[640px] text-sm">
         <thead className="border-b bg-muted/50 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           <tr>{head.map((h, i) => <th key={i} scope="col" className="px-4 py-3">{h}</th>)}</tr>

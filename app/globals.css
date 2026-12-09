@@ -14,7 +14,7 @@
     /* Forest green primary, fresh green secondary */
     --primary: 152 46% 22%;
     --primary-foreground: 42 38% 97%;
-    --secondary: 138 52% 40%;
+    --secondary: 138 52% 32%; /* 4.9:1 on the cream background, 5.2:1 for white text on it (WCAG AA) */
     --secondary-foreground: 0 0% 100%;
     --muted: 40 22% 93%;
     --muted-foreground: 150 6% 38%;

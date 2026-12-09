@@ -21,9 +21,9 @@ export function MatchCard({ m, donationId, canSelect, unit }: { m: MatchResult; 
         </div>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" /><dt className="sr-only">Distance</dt><dd>{m.distance_km != null ? `~${m.distance_km} km (straight line)` : 'Distance unknown'}</dd></div>
-        <div className="flex items-center gap-1.5"><Scale className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" /><dt className="sr-only">Capacity</dt><dd>{m.available_capacity} kg-eq capacity left</dd></div>
-        <div className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" /><dt className="sr-only">Receiving</dt><dd>Receives {m.org.operating_hours_open}–{m.org.operating_hours_close}</dd></div>
+        <div><dt className="sr-only">Distance</dt><dd className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />{m.distance_km != null ? `~${m.distance_km} km (straight line)` : 'Distance unknown'}</dd></div>
+        <div><dt className="sr-only">Capacity</dt><dd className="flex items-center gap-1.5"><Scale className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />{m.available_capacity} kg-eq capacity left</dd></div>
+        <div><dt className="sr-only">Receiving</dt><dd className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />Receives {m.org.operating_hours_open}–{m.org.operating_hours_close}</dd></div>
         <div className="flex items-center gap-1.5"><dt className="text-muted-foreground">Needs</dt><dd>{m.org.required_quantity ? `~${m.org.required_quantity} kg-eq/day` : '—'}</dd></div>
       </dl>
       <div className="mt-3 grid grid-cols-4 gap-1.5" aria-label="Rule factors">

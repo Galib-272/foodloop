@@ -37,7 +37,7 @@ export function TaskList({ tasks, mode, compact }: { tasks: Task[]; mode: 'open'
             </div>
             <dl className="mt-2 grid grid-cols-2 gap-2 text-xs">
               <div><dt className="text-muted-foreground">Pickup by</dt><dd className="font-medium">{fmtDateTime(t.scheduled_pickup_time)}</dd></div>
-              <div><dt className="text-muted-foreground">Deliver before</dt><dd className="font-medium">{fmtDateTime(t.safe_until)}</dd>{mode !== 'completed' && <DeadlineBadge iso={String(t.safe_until)} />}</div>
+              <div><dt className="text-muted-foreground">Deliver before</dt><dd className="font-medium">{fmtDateTime(t.safe_until)}{mode !== 'completed' && <span className="block"><DeadlineBadge iso={String(t.safe_until)} /></span>}</dd></div>
             </dl>
             {mode === 'open' && <p className="mt-2 text-xs text-muted-foreground">Exact addresses and contacts are shared after you accept the task.</p>}
             <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">

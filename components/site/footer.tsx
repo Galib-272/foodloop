@@ -47,7 +47,7 @@ export function Footer() {
           </div>
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-white/60">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-white/75">
                 {col.title}
               </h3>
               <ul className="mt-4 space-y-3">

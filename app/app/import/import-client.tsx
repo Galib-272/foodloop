@@ -84,7 +84,7 @@ export function ImportClient({ maxKb }: { maxKb: number }) {
         <UploadCloud className="h-10 w-10 text-secondary" aria-hidden="true" />
         <p className="mt-3 font-semibold">Drop your CSV file here</p>
         <p className="text-sm text-muted-foreground">CSV only · up to {maxKb} KB · treated as data, never executed</p>
-        <input ref={input} type="file" accept=".csv,text/csv" className="sr-only" id="csv-file" onChange={(e) => onFile(e.target.files?.[0])} />
+        <input ref={input} type="file" accept=".csv,text/csv" className="sr-only" id="csv-file" aria-label="Choose a CSV file of your sales history" onChange={(e) => onFile(e.target.files?.[0])} />
         <Button type="button" variant="outline" className="mt-4" onClick={() => input.current?.click()} disabled={!!busy}>
           {busy === 'validate' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}Choose file
         </Button>

@@ -33,7 +33,7 @@ export function DonationCard({ d, footer, score, explanation, distance }: {
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
         <div><dt className="text-xs text-muted-foreground">Quantity</dt><dd className="font-semibold">{qty(d.quantity_available, d.unit)}</dd></div>
         <div><dt className="text-xs text-muted-foreground">Pickup area</dt><dd className="flex items-center gap-1 font-medium"><MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />{d.area ?? '—'}</dd>{distance != null && <dd className="text-xs text-muted-foreground">~{distance} km away</dd>}</div>
-        <div><dt className="text-xs text-muted-foreground">Safe until</dt><dd className="font-medium">{fmtDateTime(d.safe_until)}</dd><DeadlineBadge iso={d.safe_until} /></div>
+        <div><dt className="text-xs text-muted-foreground">Safe until</dt><dd className="font-medium">{fmtDateTime(d.safe_until)}<span className="block"><DeadlineBadge iso={d.safe_until} /></span></dd></div>
         <div><dt className="text-xs text-muted-foreground">Storage</dt><dd className="flex items-center gap-1 font-medium"><SIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />{STORAGE_LABEL[d.storage_requirement as Storage]?.split(' (')[0]}</dd></div>
       </dl>
       <div className="mt-3 flex flex-wrap items-center gap-2">

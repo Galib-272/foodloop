@@ -1,3 +1,17 @@
+/** Cell colour over white, and the text colour (white or dark) with the better contrast on it.
+ *  Strengths are capped so every cell keeps at least 4.5:1 contrast (WCAG AA) for its numbers. */
+function cellColours(rgb: [number, number, number], alpha: number) {
+  const mix = rgb.map((c) => Math.round(255 + (c - 255) * alpha)) as [number, number, number];
+  const lum = (c: number[]) => {
+    const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const L = lum(mix);
+  const onWhite = 1.05 / (L + 0.05);
+  const onDark = (L + 0.05) / (lum([28, 42, 34]) + 0.05);
+  return { background: `rgb(${mix.join(',')})`, color: onWhite > onDark ? '#ffffff' : '#1c2a22' };
+}
+
 /** Accessible confusion-matrix heat-grid: numbers are always shown, colour is only a secondary cue. */
 export function ConfusionMatrix({ matrix, labels, title }: { matrix: number[][]; labels: string[]; title?: string }) {
   const rowTotals = matrix.map((r) => r.reduce((a, b) => a + b, 0));
@@ -5,7 +19,7 @@ export function ConfusionMatrix({ matrix, labels, title }: { matrix: number[][];
   return (
     <figure>
       {title && <figcaption className="mb-2 text-sm font-medium">{title}</figcaption>}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0} role="region" aria-label={title ?? 'Confusion matrix'}>
         <table className="text-sm" aria-label={title ?? 'Confusion matrix'}>
           <thead>
             <tr>
@@ -27,9 +41,9 @@ export function ConfusionMatrix({ matrix, labels, title }: { matrix: number[][];
                   return (
                     <td key={j} className="p-1">
                       <div className="flex h-16 flex-col items-center justify-center rounded-md ring-1 ring-inset ring-black/5"
-                        style={{ background: diag ? `rgba(22,128,74,${0.12 + a * 0.75})` : `rgba(201,122,10,${0.06 + a * 0.6})`, color: a > 0.55 ? '#fff' : undefined }}>
+                        style={diag ? cellColours([22, 128, 74], 0.1 + a * 0.45) : cellColours([201, 122, 10], 0.05 + a * 0.5)}>
                         <span className="text-base font-bold tabular-nums">{v}</span>
-                        <span className="text-[10px] opacity-80">{rowTotals[i] ? Math.round((v / rowTotals[i]) * 100) : 0}%</span>
+                        <span className="text-[10px]">{rowTotals[i] ? Math.round((v / rowTotals[i]) * 100) : 0}%</span>
                       </div>
                     </td>
                   );

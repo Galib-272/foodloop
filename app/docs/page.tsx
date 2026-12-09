@@ -41,7 +41,7 @@ function Stat({ value, label, note }: { value: string; label: string; note?: str
 
 function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0} role="region" aria-label={`Table: ${head.join(', ')}`}>
       <table className="w-full text-left text-sm">
         <thead className="bg-muted/60 text-foreground">
           <tr>{head.map((h) => <th key={h} scope="col" className="px-3 py-2 font-semibold">{h}</th>)}</tr>

@@ -86,19 +86,19 @@ export function StatsStrip({ stats }: { stats: PublicStats }) {
   return (
     <section aria-label="Platform statistics" className="border-y bg-card">
       <div className={cn(wrap, 'py-10')}>
-        <dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-6 lg:grid-cols-4">
           {items.map((it) => (
-            <div key={it.label} className="flex items-start gap-3">
+            <li key={it.label} className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
                 <it.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <dd className="text-2xl font-bold tracking-tight sm:text-3xl">{it.value}</dd>
-                <dt className="text-sm text-muted-foreground">{it.label}</dt>
+                <p className="text-2xl font-bold tracking-tight sm:text-3xl">{it.value}</p>
+                <p className="text-sm text-muted-foreground">{it.label}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </dl>
+        </ul>
         <p className="mt-6 text-center text-xs text-muted-foreground">
           {stats.isDemo
             ? 'Demo mode — these figures are calculated from simulated demonstration records, not real-world deliveries.'
@@ -391,9 +391,10 @@ export function ImpactSection({ stats }: { stats: PublicStats }) {
       </SectionHeading>
       <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" itemClassName="h-full">
         {items.map((it) => (
-          <dl key={it.label} className="h-full rounded-2xl border bg-card p-6">
-            <dd className="text-3xl font-bold tracking-tight text-primary">{it.value}</dd>
+          <dl key={it.label} className="flex h-full flex-col-reverse rounded-2xl border bg-card p-6">
+            {/* label first for screen readers; flex-col-reverse keeps the number on top visually */}
             <dt className="mt-1 text-sm text-muted-foreground">{it.label}</dt>
+            <dd className="text-3xl font-bold tracking-tight text-primary">{it.value}</dd>
           </dl>
         ))}
       </Stagger>
