@@ -51,7 +51,7 @@ export function errorResponse(e: unknown) {
   // TEMPORARY diagnosis of the live sign-in failure (remove after): message with emails, URLs and long tokens stripped.
   const diag = e instanceof Error ? e.message.replace(/\S+@\S+/g, '[email]').replace(/[a-z]+:\/\/\S+/gi, '[url]').replace(/[A-Za-z0-9_\-.]{32,}/g, '[token]').slice(0, 200) : typeof e;
   return NextResponse.json(
-    { error: { code: 'server_error', message: 'Something went wrong. Please try again.', ref, diag } },
+    { error: { code: 'server_error', message: 'Something went wrong. Please try again.', ref, diag, rl: lastRateLimitError } },
     { status: 500 }
   );
 }
@@ -103,6 +103,7 @@ export function handle<C = unknown>(fn: (req: Request, ctx: C) => Promise<unknow
  * (an in-memory counter would reset per instance on Vercel). The IP is stored only as a short hash.
  * If the database cannot be reached the request is allowed (fail open) and the error is logged.
  */
+let lastRateLimitError = ''; // TEMPORARY diagnosis
 export function rateLimit(req: Request, key: string, limit: number, windowMs: number) {
   const ip =
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
@@ -125,6 +126,7 @@ export function rateLimit(req: Request, key: string, limit: number, windowMs: nu
     if (Math.random() < 0.02) db.prepare('DELETE FROM rate_limits WHERE reset_at < ?').run(now - 3_600_000);
   } catch (e) {
     console.error('[rate-limit] could not record attempt; allowing request', e instanceof Error ? e.message : e);
+    lastRateLimitError = e instanceof Error ? e.message.slice(0, 200) : String(e); // TEMPORARY diagnosis
     return;
   }
   if (count > limit) {
