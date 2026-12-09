@@ -5,14 +5,15 @@ name: Live smoke test
 
 on:
   workflow_dispatch:
-  deployment_status:
+  # Vercel reports each deploy as a commit status named "Vercel"; run when it turns green on main.
+  status:
 
 permissions:
   contents: read
 
 jobs:
   live:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    if: github.event_name == 'workflow_dispatch' || (github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -21,10 +22,12 @@ jobs:
       - name: Health
         run: curl -s --max-time 20 "$SITE/api/health"; echo
 
-      - name: Wrong password is refused (reads only)
+      - name: Wrong password is refused
         run: |
-          curl -s --max-time 30 -w ' HTTP %{http_code}\n' -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
-            -d '{"email":"donor@foodsphere.test","password":"wrong-password-1"}'
+          code=$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
+            -d '{"email":"donor@foodsphere.test","password":"wrong-password-1"}')
+          echo "wrong password: HTTP $code"
+          test "$code" = "401"
 
       - name: Sign in with every demo account
         run: |
@@ -38,7 +41,7 @@ jobs:
             echo "$role login: HTTP $code $body"
             if [ "$code" != "200" ]; then fail=1; continue; fi
             me=$(curl -s --max-time 20 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE/api/auth/me")
-            app=$(curl -s --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE/app")
+            app=$(curl -s -L --max-time 30 -b "$jar" -o /dev/null -w '%{http_code}' "$SITE/app")  # admins are redirected to /app/admin
             echo "$role /api/auth/me: HTTP $me, /app: HTTP $app"
             [ "$me" = "200" ] && [ "$app" = "200" ] || fail=1
           done
