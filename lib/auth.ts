@@ -32,9 +32,10 @@ function isHttps() {
 export function createSession(userId: number) {
   const token = randomToken();
   const expires = new Date(Date.now() + SESSION_DAYS * 86400_000);
-  getDb()
-    .prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
+  const db = getDb();
+  db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
     .run(sha256(token), userId, expires.toISOString(), nowIso());
+  removeExpiredTokens();
   cookies().set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
@@ -82,5 +83,17 @@ export function homeFor(role: Role): string {
       return '/app/admin';
     default:
       return '/app';
+  }
+}
+
+/** Housekeeping on each sign-in: expired sessions and expired or used reset tokens are deleted (both indexed). */
+export function removeExpiredTokens() {
+  try {
+    const now = nowIso();
+    const db = getDb();
+    db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now);
+    db.prepare('DELETE FROM password_resets WHERE expires_at < ? OR used_at IS NOT NULL').run(now);
+  } catch (e) {
+    console.error('[auth] token cleanup failed', e instanceof Error ? e.message : e);
   }
 }
