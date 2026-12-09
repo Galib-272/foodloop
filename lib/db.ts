@@ -1,6 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import { seedDatabase } from './seed';
+import { migrate } from './migrations';
 
 /*
  * Local: SQLite via Node's built-in `node:sqlite` module (Node 22.5+), file in ./data.
@@ -363,7 +364,11 @@ function isSeeded(db: Database): boolean {
 function open(): Database {
   const remoteUrl = process.env.TURSO_DATABASE_URL;
   const db = remoteUrl ? openRemote(remoteUrl, process.env.TURSO_AUTH_TOKEN) : openLocal();
-  if (remoteUrl && isSeeded(db)) return db; // remote: skip schema checks on every cold start (saves round trips)
+  if (remoteUrl && isSeeded(db)) {
+    // remote: skip the full base schema on every cold start (saves round trips), but always apply new migrations
+    migrate(db);
+    return db;
+  }
   db.exec(remoteUrl ? SCHEMA.replace('PRAGMA journal_mode = WAL;', '') : SCHEMA);
   if (!isSeeded(db)) {
     // One transaction: an interrupted seed leaves no half-filled data behind.
@@ -377,6 +382,7 @@ function open(): Database {
       throw e;
     }
   }
+  migrate(db);
   return db;
 }
 
