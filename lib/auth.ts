@@ -97,3 +97,12 @@ export function removeExpiredTokens() {
     console.error('[auth] token cleanup failed', e instanceof Error ? e.message : e);
   }
 }
+
+/** Ends every session of this user except the one making the request (used after a password change). */
+export function signOutOtherSessions(userId: number): number {
+  const token = cookies().get(SESSION_COOKIE)?.value;
+  const r = getDb()
+    .prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?')
+    .run(userId, token ? sha256(token) : '');
+  return Number(r.changes ?? 0);
+}

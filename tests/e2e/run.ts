@@ -35,6 +35,15 @@ async function main() {
   console.log('\n— Sign-in and permissions');
   ok((await anon.post('/api/auth/login', { email: 'donor@foodsphere.test', password: 'wrong-pass-1' })).status === 401, 'wrong password -> 401');
   ok((await anon.get('/api/auth/me')).status === 401, 'not signed in -> 401');
+  const timeLogin = async (email: string, i: number) => {
+    const t0 = performance.now();
+    await new Client(`198.51.100.${120 + i}`).post('/api/auth/login', { email, password: 'wrong-pass-1' });
+    return performance.now() - t0;
+  };
+  const med = (a: number[]) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)];
+  const known: number[] = [], unknown: number[] = [];
+  for (let i = 0; i < 5; i++) { known.push(await timeLogin('donor2@foodsphere.test', i)); unknown.push(await timeLogin(`nobody${i}@example.com`, 10 + i)); }
+  ok(med(unknown) > med(known) * 0.5, `sign-in takes as long for unknown emails as for real ones (${med(unknown).toFixed(0)} vs ${med(known).toFixed(0)} ms), so accounts cannot be discovered by timing`);
   const donor = await signIn('donor@foodsphere.test');
   const rec = await signIn('recipient@foodsphere.test');
   const vol = await signIn('volunteer@foodsphere.test');

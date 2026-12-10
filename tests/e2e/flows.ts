@@ -199,9 +199,12 @@ async function main() {
   r = await fresh.post('/api/organizations/me', { organization_name: 'E2E Corner Bakery', organization_type: 'Bakery', address: 'Road 2, Dhanmondi', area: 'Dhanmondi', phone: '', contact_person: 'E2E Owner', operating_hours_open: '08:00', operating_hours_close: '22:00' });
   ok(r.status === 200, `onboarding creates the business profile (${r.status} ${r.json?.error?.message ?? ''})`);
   ok((await fresh.post('/api/donations', donationBody())).status === 403, 'an unverified donor cannot publish yet');
+  const otherDevice = new Client('203.0.113.154');
+  ok((await otherDevice.post('/api/auth/login', { email, password: 'Start1234' })).status === 200, 'the same account is also signed in on another device');
   ok((await fresh.patch('/api/account', { full_name: 'E2E Bakery Owner', current_password: 'Wrong999', new_password: 'Better5678' })).status === 400, 'password change needs the current password');
   ok((await fresh.patch('/api/account', { full_name: 'E2E Bakery Owner', current_password: 'Start1234', new_password: 'Better5678' })).status === 200, 'password changed');
   ok((await new Client('203.0.113.151').post('/api/auth/login', { email, password: 'Start1234' })).status === 401, 'the old password no longer works');
+  ok((await otherDevice.get('/api/auth/me')).status === 401 && (await fresh.get('/api/auth/me')).status === 200, 'changing the password signs out the other device, not this one');
   const again = new Client('203.0.113.152');
   ok((await again.post('/api/auth/login', { email, password: 'Better5678' })).status === 200, 'the new password works');
   ok((await again.post('/api/auth/logout', {})).status === 200 && (await again.get('/api/auth/me')).status === 401, 'signing out ends the session');

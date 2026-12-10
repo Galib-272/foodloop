@@ -32,3 +32,12 @@ export function randomToken(): string {
 export function sha256(value: string): string {
   return createHash('sha256').update(value).digest('hex');
 }
+
+let dummyHash: string | null = null;
+/** Runs the same slow scrypt check against a throwaway hash, so a login for an unknown email takes as long as one
+ *  for a real account (otherwise response time would reveal which emails are registered). Always returns false. */
+export function burnPasswordCheck(password: string): false {
+  dummyHash ??= hashPassword('not-a-real-account-password-0');
+  verifyPassword(password, dummyHash);
+  return false;
+}

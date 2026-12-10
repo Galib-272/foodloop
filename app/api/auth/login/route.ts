@@ -1,5 +1,5 @@
 import { getDb } from '@/lib/db';
-import { verifyPassword } from '@/lib/password';
+import { burnPasswordCheck, verifyPassword } from '@/lib/password';
 import { createSession, homeFor } from '@/lib/auth';
 import { ApiError, handle, parseBody, rateLimit } from '@/lib/api';
 import { loginSchema } from '@/lib/validation';
@@ -13,8 +13,9 @@ export const POST = handle(async (req) => {
   const user = getDb()
     .prepare('SELECT id, password_hash, role, account_status, onboarded FROM users WHERE email = ?')
     .get(data.email);
-  // Same message for unknown email and wrong password.
-  if (!user || !verifyPassword(data.password, String(user.password_hash))) {
+  // Same message and the same (slow) password check for unknown emails and wrong passwords.
+  const valid = user ? verifyPassword(data.password, String(user.password_hash)) : burnPasswordCheck(data.password);
+  if (!user || !valid) {
     throw new ApiError(401, 'invalid_credentials', 'Incorrect email or password.');
   }
   if (user.account_status === 'suspended') {
