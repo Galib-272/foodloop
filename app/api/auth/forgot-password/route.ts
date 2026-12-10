@@ -6,10 +6,12 @@ import { emailConfigured, passwordResetEmail, sendEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
+const MIN_RESPONSE_MS = 1500;
 const SENT = 'If an account exists for that email, a reset link has been sent.';
 const UNAVAILABLE = 'Password reset by email is not set up on this site yet. Please contact the FoodLoop team for help.';
 
 export const POST = handle(async (req) => {
+  const started = Date.now();
   rateLimit(req, 'forgot', 5, 15 * 60_000);
   const { email } = await parseBody(req, z.object({ email: z.string().trim().toLowerCase().email('Enter a valid email address.') }));
   const dev = process.env.NODE_ENV !== 'production';
@@ -29,6 +31,8 @@ export const POST = handle(async (req) => {
     if (emailConfigured()) await sendEmail({ to: email, ...passwordResetEmail(String(user.full_name), link) });
     else console.log(`\n[FoodLoop] Development only — password reset link (valid 1 hour):\n${link}\n`);
   }
-  // Always respond the same way so the endpoint does not reveal which emails exist.
+  // Always respond the same way, after the same minimum time (sending an email takes a while), so neither the answer
+  // nor the response time reveals which emails have an account.
+  await new Promise((r) => setTimeout(r, Math.max(0, MIN_RESPONSE_MS - (Date.now() - started))));
   return { ok: true, message: SENT };
 });
