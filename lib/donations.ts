@@ -5,6 +5,8 @@ import { ApiError, badRequest, conflict, forbidden, notFound } from './api';
 import type { SessionUser } from './auth';
 import { getOrgByUser } from './orgs';
 import { TERMINAL_STATUSES, type DonationStatus } from './constants';
+import type { z } from 'zod';
+import type { donationSchema } from './validation';
 
 export type Donation = {
   id: number;
@@ -500,4 +502,32 @@ export function volunteerTask(user: SessionUser, donationId: number, action: 'cl
     audit(user.id, `task.${action}`, 'donation', d.id);
     return { ok: true };
   });
+}
+
+export type DonationInput = z.infer<typeof donationSchema>;
+
+/** Inserts a published donation with its first status-history row and audit entry; returns the new id.
+ *  Used by the donation form (POST /api/donations) and the demo-data refresh (lib/demo.ts). */
+export function insertDonation(user: SessionUser, d: DonationInput, note = 'Donation published'): number {
+  const org = getOrgByUser(user.id)!;
+  const db = getDb();
+  const now = nowIso();
+  const id = Number(
+    db.prepare(
+      `INSERT INTO donations (donor_id, item_name, food_category, description, quantity_available, unit, prepared_at, available_from, safe_until,
+        storage_requirement, pickup_address, area, latitude, longitude, packaging, allergens, handling_instructions, contact_method, notes,
+        forecast_id, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'available', ?, ?)`
+    ).run(user.id, d.item_name, d.food_category, d.description || null, d.quantity_available, d.unit,
+      d.prepared_at ? new Date(d.prepared_at).toISOString() : null, new Date(d.available_from).toISOString(), new Date(d.safe_until).toISOString(),
+      d.storage_requirement, d.pickup_address, d.area || org.area, d.latitude ?? org.latitude, d.longitude ?? org.longitude,
+      d.packaging, d.allergens || null, d.handling_instructions || null, d.contact_method, d.notes || null, d.forecast_id ?? null, now, now).lastInsertRowid
+  );
+  db.prepare('INSERT INTO donation_status_history (donation_id, from_status, to_status, actor_user_id, note, created_at) VALUES (?, NULL, ?, ?, ?, ?)')
+    .run(id, 'available', user.id, d.forecast_id ? 'Published (quantity confirmed by donor after AI forecast)' : note, now);
+  if (d.inventory_id) {
+    db.prepare(`UPDATE inventory_records SET status = 'donation', updated_at = ? WHERE id = ? AND donor_id = ?`).run(now, d.inventory_id, user.id);
+  }
+  audit(user.id, 'donation.create', 'donation', id, null, { forecast_id: d.forecast_id ?? null });
+  return id;
 }
