@@ -220,6 +220,29 @@ async function main() {
   r = await donor.get(`/app/donations/${id}`);
   ok(r.status === 200 && !r.text.includes('<script>alert(1)</script>') && !r.text.includes('<img src=x onerror'), 'HTML typed into a donation is escaped on the page');
 
+  console.log('\n— Demo data refresh');
+  ok((await rec.get('/api/admin/demo-refresh')).status === 403 && (await rec.post('/api/admin/demo-refresh', {})).status === 403, 'only admins can refresh demo data');
+  r = await admin.get('/api/admin/demo-refresh');
+  ok(r.status === 200 && r.json?.demo_mode === true, `demo status: ${r.json?.open_donations} open donations, ${r.json?.open_volunteer_tasks} volunteer tasks`);
+  const cron = new Client('203.0.113.210');
+  const c1 = await cron.get('/api/cron/demo-refresh');
+  const c2 = await cron.get('/api/cron/demo-refresh');
+  ok(c1.status === 200 && c2.status === 200 && c2.json?.added === 0, `daily refresh is safe to repeat (first added ${c1.json?.added}, second added ${c2.json?.added})`);
+  r = await admin.post('/api/admin/demo-refresh', {});
+  const flowsMade = (r.json?.created ?? []).map((x: any) => x.flow).sort().join(',');
+  ok(r.status === 200 && r.json?.ok && r.json?.added === 6, `admin refresh adds 6 demo donations (${r.json?.problems?.join('; ') || 'no problems'})`);
+  ok(flowsMade === 'available,available,available,available,requested,volunteer', `through the real workflow: ${flowsMade}`);
+  ok(JSON.stringify((await rec.get('/api/donations')).json).includes('Bananas and Guavas'), 'recipients see the fresh donations');
+  ok((await vol.get('/app/tasks')).text.includes('Dal and Rice Meals'), 'volunteers see a fresh open task');
+  r = await admin.get('/api/admin/demo-refresh');
+  ok(r.json?.stale === false && r.json?.open_volunteer_tasks >= 1, `afterwards the demo is fresh (${r.json?.open_donations} open, ${r.json?.open_volunteer_tasks} task)`);
+  const st = (await admin.get('/api/admin/settings')).json;
+  await admin.patch('/api/admin/settings', { csv_max_kb: st.csv_max_kb, demo_mode: false });
+  r = await admin.post('/api/admin/demo-refresh', {});
+  ok(r.status === 200 && r.json?.ok === false && r.json?.added === 0 && /Demo mode is off/.test(r.json?.skipped ?? ''), 'with demo mode off nothing is added');
+  await admin.patch('/api/admin/settings', { csv_max_kb: st.csv_max_kb, demo_mode: true });
+  ok(JSON.stringify((await admin.get('/api/admin/audit-logs')).json).includes('demo.refresh'), 'refreshes are recorded in the audit log');
+
   finish('FLOW CHECKS');
 }
 
