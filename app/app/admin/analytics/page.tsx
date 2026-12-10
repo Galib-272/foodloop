@@ -1,7 +1,7 @@
 import { Building2, HandHeart, Package, Percent, Store } from 'lucide-react';
 import { Stagger } from '@/components/motion';
 import { Card, PageHeader, StatCard, Table } from '@/components/app/ui';
-import { MonthlyChart, SimpleBars } from '@/components/app/charts';
+import { MonthlyChart, SimpleBars } from '@/components/app/charts-lazy';
 import { MetricDefinitions } from '@/components/app/metric-definitions';
 import { formatTotals, platformAnalytics } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';

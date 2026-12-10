@@ -3,7 +3,7 @@ import { Stagger, StaggerItem, StaggerList } from '@/components/motion';
 import { AlertTriangle, ArrowRight, CheckCircle2, HandHeart, LineChart, Plus, Trash2, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, DeadlineBadge, EmptyState, PageHeader, StatCard, StatusBadge, Table, VerificationBadge } from '@/components/app/ui';
-import { SimpleBars, SurplusChart } from '@/components/app/charts';
+import { SimpleBars, SurplusChart } from '@/components/app/charts-lazy';
 import { donorDashboard } from '@/lib/dashboard';
 import { formatTotals } from '@/lib/analytics';
 import { did, fmtDate, fmtDateTime, qty } from '@/lib/format';

@@ -2,7 +2,7 @@ import { CheckCircle2, Download, Package, Percent, Trash2, XCircle } from 'lucid
 import { Stagger } from '@/components/motion';
 import { Button } from '@/components/ui/button';
 import { Card, PageHeader, StatCard } from '@/components/app/ui';
-import { MonthlyChart, SimpleBars } from '@/components/app/charts';
+import { MonthlyChart, SimpleBars } from '@/components/app/charts-lazy';
 import { MetricDefinitions } from '@/components/app/metric-definitions';
 import { requireUser } from '@/lib/auth';
 import { donorAnalytics, formatTotals, recipientAnalytics } from '@/lib/analytics';

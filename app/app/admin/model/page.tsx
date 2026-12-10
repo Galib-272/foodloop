@@ -1,6 +1,6 @@
 import { Activity, BrainCircuit, Network, Scale } from 'lucide-react';
 import { Card, ErrorState, Notice, PageHeader, Pill, StatCard, Table } from '@/components/app/ui';
-import { SimpleBars } from '@/components/app/charts';
+import { SimpleBars } from '@/components/app/charts-lazy';
 import { ConfusionMatrix } from '@/components/app/confusion-matrix';
 import { Stagger } from '@/components/motion';
 import { modelMonitoring } from '@/lib/admin';
@@ -62,7 +62,7 @@ export default function ModelMonitoring() {
         <>
           <h2 className="mb-3 mt-10 text-xl font-bold">Feature 1 — Predicting leftovers</h2>
           <Notice tone="info" title="Dataset">
-            {w.dataset.name}: {w.dataset.rows_raw.toLocaleString()} records ({w.dataset.period}). Chronological split — train {w.dataset.split.train[2]} · validation {w.dataset.split.validation[2]} · test {w.dataset.split.test[2]} rows (test = {w.dataset.split.test[0]} to {w.dataset.split.test[1]}).
+            {w.dataset.name}: {w.dataset.rows_raw.toLocaleString('en-US')} records ({w.dataset.period}). Chronological split — train {w.dataset.split.train[2]} · validation {w.dataset.split.validation[2]} · test {w.dataset.split.test[2]} rows (test = {w.dataset.split.test[0]} to {w.dataset.split.test[1]}).
             Columns only known at the end of the day were removed: {w.leakage.join(', ')}.
           </Notice>
 
@@ -107,7 +107,7 @@ export default function ModelMonitoring() {
         <>
           <h2 className="mb-3 mt-10 text-xl font-bold">Feature 2 — Finding the right organization</h2>
           <Notice tone="warning" title="Trained on SYNTHETIC data">
-            No public dataset records real donation outcomes, so this model was trained on a clearly-labelled simulated dataset ({mt.dataset.rows_raw.toLocaleString()} offers, {mt.dataset.donations.toLocaleString()} donations, {mt.dataset.organizations} fictional organizations).
+            No public dataset records real donation outcomes, so this model was trained on a clearly-labelled simulated dataset ({mt.dataset.rows_raw.toLocaleString('en-US')} offers, {mt.dataset.donations.toLocaleString('en-US')} donations, {mt.dataset.organizations} fictional organizations).
             Scores show that the pipeline works, not real-world accuracy. Safety rules always run first; the model only ranks organizations that are already eligible. Re-train on real platform outcomes before relying on it.
           </Notice>
           <div className="mt-6 grid gap-6 xl:grid-cols-2">

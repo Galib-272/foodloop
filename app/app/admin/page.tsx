@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Stagger } from '@/components/motion';
 import { AlertTriangle, CheckCircle2, Flag, HandHeart, ShieldQuestion, Users } from 'lucide-react';
 import { Card, PageHeader, StatCard } from '@/components/app/ui';
-import { MonthlyChart, SimpleBars } from '@/components/app/charts';
+import { MonthlyChart, SimpleBars } from '@/components/app/charts-lazy';
 import { adminOverview } from '@/lib/admin';
 import { formatTotals } from '@/lib/analytics';
 import { DONATION_STATUS_LABEL, type DonationStatus } from '@/lib/constants';

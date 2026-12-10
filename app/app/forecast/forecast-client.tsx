@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Field, FormAlert, selectClass } from '@/components/forms/field';
-import { SurplusChart, type SurplusPoint } from '@/components/app/charts';
+import { SurplusChart, type SurplusPoint } from '@/components/app/charts-lazy';
 import { GrowBar, Presence, Stagger } from '@/components/motion';
 import { apiFetch } from '@/lib/client';
 import type { ForecastResult } from '@/lib/forecast';
