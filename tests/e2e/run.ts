@@ -19,6 +19,16 @@ async function main() {
     ok(!!r.headers.get(h), `security header: ${h}`);
   ok(!r.headers.get('x-powered-by'), 'X-Powered-By is hidden');
   for (const p of ['/docs', '/about', '/login', '/register', '/privacy', '/terms']) ok((await anon.get(p)).status === 200, `public page ${p}`);
+  const og = r.text.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? '';
+  ok(/opengraph-image\.png/.test(og) && /<meta name="twitter:card" content="summary_large_image"/.test(r.text), `link preview image is declared (${og.split('?')[0]})`);
+  ok((await anon.get(new URL(og).pathname + new URL(og).search)).status === 200, 'link preview image is served');
+  const icon = r.text.match(/<link rel="icon" href="([^"]+)"/)?.[1] ?? '';
+  ok(icon.includes('icon.svg') && (await anon.get(icon)).status === 200, 'favicon is declared and served');
+  r = await anon.get('/robots.txt');
+  ok(r.status === 200 && /Disallow: \/app/.test(r.text) && /Sitemap: .*sitemap\.xml/.test(r.text), 'robots.txt keeps the signed-in app out of search engines');
+  r = await anon.get('/sitemap.xml');
+  ok(r.status === 200 && r.text.includes('/docs</loc>') && !r.text.includes('/app'), 'sitemap lists only public pages');
+  r = await anon.get('/');
   r = await anon.get('/no-such-page');
   ok(r.status === 404 && r.text.includes('find that page'), 'branded 404 page');
 
