@@ -26,6 +26,15 @@ jobs:
           body=$(curl -s --max-time 20 "$SITE/api/health"); echo "$body"
           echo "$body" | grep -q '"ok":true'
 
+      - name: Security headers
+        run: |
+          h=$(curl -sI --max-time 20 "$SITE/"); fail=0
+          for name in content-security-policy strict-transport-security x-frame-options x-content-type-options referrer-policy permissions-policy; do
+            if echo "$h" | grep -qi "^$name:"; then echo "ok  $name"; else echo "MISSING $name"; fail=1; fi
+          done
+          if echo "$h" | grep -qi '^x-powered-by:'; then echo "x-powered-by should be hidden"; fail=1; fi
+          exit $fail
+
       - name: Wrong password is refused
         run: |
           code=$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' -X POST "$SITE/api/auth/login" -H 'content-type: application/json' \
