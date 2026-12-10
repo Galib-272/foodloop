@@ -1,7 +1,8 @@
 """
 Read-only SQL query on the FoodLoop DuckDB warehouse (data/foodsphere_warehouse.duckdb). Used by foodloop-warehouse-mcp.
 Usage: python3 ml/warehouse/query.py '{"sql": "SELECT category_name FROM dim_food_category"}'
-Only a single SELECT / WITH statement is allowed; the database is opened read-only and results are capped at 200 rows.
+Only a single SELECT / WITH statement is allowed; the database is opened read-only with no access to other files,
+the network or extensions, and results are capped at 200 rows.
 """
 from __future__ import annotations
 
@@ -22,7 +23,14 @@ def main() -> None:
         if not DB.exists():
             raise ValueError('Warehouse not built yet. Run: npm run warehouse')
         import duckdb
-        con = duckdb.connect(str(DB), read_only=True)
+        # read_only blocks writes to the warehouse; these settings also stop SQL from reading or writing any other file
+        # (read_csv('/path'), read_text, COPY), reaching the network, or loading extensions. Locked so SQL cannot undo it.
+        con = duckdb.connect(str(DB), read_only=True, config={
+            'enable_external_access': False,
+            'autoinstall_known_extensions': False,
+            'autoload_known_extensions': False,
+            'lock_configuration': True,
+        })
         cur = con.execute(f'SELECT * FROM ({sql}) AS q LIMIT {MAX_ROWS + 1}')
         cols = [d[0] for d in cur.description]
         rows = cur.fetchall()

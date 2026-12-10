@@ -57,6 +57,7 @@ async function main() {
   check(s.passages?.length === 3 && /5°C/.test(s.passages[0].text), `search_knowledge top passage: ${s.passages?.[0]?.document} > ${s.passages?.[0]?.section}`);
   const g = await k.callTool({ name: 'query_knowledge_graph', arguments: { cypher: 'MATCH (r:Entity)-[:CAN_PERFORM]->(a:Entity {key: "confirm_delivery"}) RETURN r.label ORDER BY r.label' } });
   check(!isErr(g) && JSON.stringify(data(g).rows) === JSON.stringify([['Administrator'], ['Recipient Organization']]), `query_knowledge_graph (Kùzu Cypher): ${JSON.stringify(data(g).rows)}`);
+  check(isErr(await k.callTool({ name: 'query_knowledge_graph', arguments: { cypher: "LOAD FROM '/etc/passwd' RETURN *" } })), 'query_knowledge_graph cannot read files');
   const w = await k.callTool({ name: 'query_knowledge_graph', arguments: { cypher: 'MATCH (n:Entity) DETACH DELETE n' } });
   check(isErr(w), 'query_knowledge_graph blocks write queries');
   await k.close();
@@ -72,6 +73,8 @@ async function main() {
   const sql = await h.callTool({ name: 'run_readonly_query', arguments: { sql: 'SELECT c.category_name, ROUND(SUM(f.waste_quantity)) AS wasted FROM fact_inventory_waste f JOIN dim_food_category c USING (category_key) GROUP BY 1 ORDER BY 2 DESC LIMIT 3' } });
   check(!isErr(sql) && data(sql).rows?.length === 3, `run_readonly_query (DuckDB): ${JSON.stringify(data(sql).rows)}`);
   check(isErr(await h.callTool({ name: 'run_readonly_query', arguments: { sql: 'DROP TABLE dim_date' } })), 'run_readonly_query blocks writes');
+  for (const probe of ["SELECT * FROM read_text('/etc/hostname')", "SELECT * FROM read_csv('https://example.com/x.csv')"])
+    check(isErr(await h.callTool({ name: 'run_readonly_query', arguments: { sql: probe } })), `run_readonly_query cannot read other files or the network: ${probe}`);
   await h.close();
 
   console.log(failed ? `\n${failed} MCP CHECK(S) FAILED` : '\nALL MCP CHECKS PASSED');
