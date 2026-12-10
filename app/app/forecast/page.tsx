@@ -34,7 +34,7 @@ export default function ForecastPage() {
       <div className="mb-6">
         <Notice tone="info" title="Forecasts are estimates">
           {model ? (
-            <>Trained on the <strong>{model.dataset.name}</strong> ({model.dataset.rows_clean.toLocaleString()} records). On unseen test days the leftover model was off by
+            <>Trained on the <strong>{model.dataset.name}</strong> ({model.dataset.rows_clean.toLocaleString('en-US')} records). On unseen test days the leftover model was off by
               about <strong>{model.leftover.test.MAE.toFixed(1)} units</strong> on average (R² {model.leftover.test.R2.toFixed(2)}), and the waste-risk model was right{' '}
               <strong>{Math.round(model.waste_level.test.accuracy * 100)}%</strong> of the time (vs {Math.round(model.waste_level.test.baseline_accuracy * 100)}% by always guessing “Low”).
               A forecast never creates a donation by itself — you confirm the real quantity.</>

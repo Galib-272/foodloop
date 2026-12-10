@@ -42,7 +42,7 @@ export function SimpleBars({ data, height = 240, unit = '', horizontal = false, 
   return (
     <div role="img" aria-label={data.map((d) => `${d.name}: ${d.value}${unit}`).join(', ')}>
       <ResponsiveContainer width="100%" height={height}>
-        <BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ top: 8, right: 16, bottom: 0, left: horizontal ? 8 : -16 }} barCategoryGap="22%">
+        <BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ top: 8, right: horizontal ? 36 : 16, bottom: 0, left: horizontal ? 8 : -16 }} barCategoryGap="22%">
           <CartesianGrid stroke={C.grid} horizontal={!horizontal} vertical={horizontal} />
           {horizontal ? (
             <>

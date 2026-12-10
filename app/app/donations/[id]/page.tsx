@@ -6,7 +6,7 @@ import { Card, DeadlineBadge, EmptyState, Notice, PageHeader, Pill, StatusBadge,
 import { ActionButton } from '@/components/app/action-button';
 import { ConfirmReceiptForm, ReportIssue, RequestForm, ScheduleForm } from '@/components/donations/forms';
 import { MatchCard } from '@/components/donations/match-card';
-import { requireUser } from '@/lib/auth';
+import { getCurrentUser, requireUser } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { getDonation, redact, sweepDeadlines, viewerFor } from '@/lib/donations';
 import { donationCollection, donationHistory, donationRequests } from '@/lib/donation-queries';
@@ -17,6 +17,17 @@ import { did, fmtDateTime, qty, relTime } from '@/lib/format';
 import { Stagger, StaggerItem, StaggerList } from '@/components/motion';
 
 export const dynamic = 'force-dynamic';
+
+/** Browser-tab title with the food name, but only for people allowed to see this donation. */
+export function generateMetadata({ params }: { params: { id: string } }) {
+  const fallback = { title: 'Donation — FoodLoop' };
+  const user = getCurrentUser();
+  const d = user ? getDonation(Number(params.id)) : null;
+  if (!user || !d) return fallback;
+  const v = viewerFor(user, d);
+  const visible = d.status === 'available' || d.status === 'requested' || v.isOwner || v.acceptedRecipient || v.assignedVolunteer || user.role === 'admin';
+  return visible ? { title: `${d.item_name} — Donation — FoodLoop` } : fallback;
+}
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (

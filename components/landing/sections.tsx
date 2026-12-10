@@ -103,7 +103,7 @@ export function StatsStrip({ stats }: { stats: PublicStats }) {
           {stats.isDemo
             ? 'Demo mode — these figures are calculated from simulated demonstration records, not real-world deliveries.'
             : 'Calculated from confirmed deliveries on the platform.'}
-          {stats.foodRescuedLiters > 0 && ` Also ${stats.foodRescuedLiters.toLocaleString()} L of liquids delivered.`}
+          {stats.foodRescuedLiters > 0 && ` Also ${stats.foodRescuedLiters.toLocaleString('en-US')} L of liquids delivered.`}
         </p>
       </div>
     </section>
