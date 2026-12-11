@@ -1,18 +1,12 @@
-import { z } from 'zod';
 import { getDb, nowIso } from '@/lib/db';
 import { hashPassword, sha256 } from '@/lib/password';
 import { badRequest, handle, parseBody, rateLimit } from '@/lib/api';
+import { resetPasswordSchema } from '@/lib/validation';
 import { audit } from '@/lib/audit';
 
 export const dynamic = 'force-dynamic';
 
-const schema = z
-  .object({
-    token: z.string().min(10),
-    password: z.string().min(8, 'Password must be at least 8 characters.').regex(/[A-Za-z]/, 'Password must contain a letter.').regex(/\d/, 'Password must contain a number.'),
-    confirm_password: z.string(),
-  })
-  .refine((d) => d.password === d.confirm_password, { path: ['confirm_password'], message: 'Passwords do not match.' });
+const schema = resetPasswordSchema;
 
 export const POST = handle(async (req) => {
   rateLimit(req, 'reset', 10, 15 * 60_000);

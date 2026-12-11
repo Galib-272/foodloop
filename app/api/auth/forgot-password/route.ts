@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { forgotPasswordSchema } from '@/lib/validation';
 import { getDb } from '@/lib/db';
 import { randomToken, sha256 } from '@/lib/password';
 import { handle, parseBody, rateLimit } from '@/lib/api';
@@ -13,7 +13,7 @@ const UNAVAILABLE = 'Password reset by email is not set up on this site yet. Ple
 export const POST = handle(async (req) => {
   const started = Date.now();
   rateLimit(req, 'forgot', 5, 15 * 60_000);
-  const { email } = await parseBody(req, z.object({ email: z.string().trim().toLowerCase().email('Enter a valid email address.') }));
+  const { email } = await parseBody(req, forgotPasswordSchema);
   const dev = process.env.NODE_ENV !== 'production';
   // Production without an email service: say so plainly (same answer for every address, so nothing is revealed).
   if (!emailConfigured() && !dev) {

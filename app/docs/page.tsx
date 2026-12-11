@@ -100,8 +100,8 @@ export default function DocsPage() {
                 in time. This page explains how it works, what the AI does, how well it does it, and where its limits are.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Button asChild><Link href="/login">Open the live demo <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
-                <Button asChild variant="outline"><a href="https://github.com/Galib-272/foodloop" target="_blank" rel="noreferrer"><Github className="h-4 w-4" aria-hidden /> Source code</a></Button>
+                <Button asChild><Link href="/login" className="gap-2">Open the live demo <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
+                <Button asChild variant="outline"><a href="https://github.com/Galib-272/foodloop" target="_blank" rel="noreferrer" className="gap-2"><Github className="h-4 w-4" aria-hidden /> Source code</a></Button>
               </div>
               <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">
                 <Stat value={`${w.mae.toFixed(1)} units`} label="Leftover forecast error" note={`MAE on unseen days, R² ${w.r2}; average baseline ${w.baseline_mae.toFixed(1)}`} />
@@ -264,8 +264,8 @@ export default function DocsPage() {
                 Forecast, Create Donation (try Quick fill with AI, or Read a photo), a donation&apos;s AI matches, Ask FoodLoop, and the admin AI Model Monitoring page.
               </p>
               <div className="flex flex-wrap gap-3">
-                <Button asChild><Link href="/login">Open the live demo <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
-                <Button asChild variant="outline"><a href="https://github.com/Galib-272/foodloop" target="_blank" rel="noreferrer"><Network className="h-4 w-4" aria-hidden /> README and code</a></Button>
+                <Button asChild><Link href="/login" className="gap-2">Open the live demo <ArrowRight className="h-4 w-4" aria-hidden /></Link></Button>
+                <Button asChild variant="outline"><a href="https://github.com/Galib-272/foodloop" target="_blank" rel="noreferrer" className="gap-2"><Network className="h-4 w-4" aria-hidden /> README and code</a></Button>
               </div>
               <p className="text-xs">Metrics on this page are generated from the project&apos;s evaluation reports on {metrics.generated_at.slice(0, 10)}.</p>
             </Section>

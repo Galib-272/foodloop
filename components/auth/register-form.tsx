@@ -9,6 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FormAlert } from '@/components/forms/field';
 import { apiFetch } from '@/lib/client';
+import { checkForm, registerSchema } from '@/lib/validation';
+import { focusFirstError } from '@/lib/form-client';
+import { PasswordInput } from '@/components/ui/password-input';
 import { cn } from '@/lib/utils';
 
 const ROLES = [
@@ -35,6 +38,13 @@ export function RegisterForm({ initialRole }: { initialRole?: string }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const invalid = checkForm(registerSchema, form); // same rules as the server, every field at once
+    if (invalid) {
+      setErrors(invalid);
+      setFormError('Please correct the highlighted fields.');
+      focusFirstError(invalid, { accept_terms: 'accept_terms', role: 'role-donor' });
+      return;
+    }
     setLoading(true);
     setErrors({});
     setFormError(null);
@@ -51,8 +61,13 @@ export function RegisterForm({ initialRole }: { initialRole?: string }) {
 
   const input = (k: 'full_name' | 'email' | 'password' | 'confirm_password' | 'phone', label: string, type = 'text', auto?: string, required = true, hint?: string) => (
     <Field id={k} label={label} error={errors[k]} required={required} hint={hint}>
-      <Input id={k} type={type} autoComplete={auto} value={form[k]} onChange={(e) => set(k, e.target.value)}
-        aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `${k}-error` : hint ? `${k}-hint` : undefined} />
+      {type === 'password' ? (
+        <PasswordInput id={k} autoComplete={auto} value={form[k]} onChange={(e) => set(k, e.target.value)}
+          aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `${k}-error` : hint ? `${k}-hint` : undefined} />
+      ) : (
+        <Input id={k} type={type} autoComplete={auto} value={form[k]} onChange={(e) => set(k, e.target.value)}
+          aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `${k}-error` : hint ? `${k}-hint` : undefined} />
+      )}
     </Field>
   );
 
@@ -63,7 +78,7 @@ export function RegisterForm({ initialRole }: { initialRole?: string }) {
         <legend className="mb-2 text-sm font-medium">Account Type<span className="ml-0.5 text-destructive" aria-hidden="true">*</span></legend>
         <div className="grid gap-2" role="radiogroup" aria-label="Account type">
           {ROLES.map((r) => (
-            <button key={r.value} type="button" role="radio" aria-checked={form.role === r.value} onClick={() => set('role', r.value)}
+            <button key={r.value} id={`role-${r.value}`} type="button" role="radio" aria-checked={form.role === r.value} onClick={() => set('role', r.value)}
               className={cn('flex items-center gap-3 rounded-lg border p-3 text-left transition-colors',
                 form.role === r.value ? 'border-secondary bg-accent ring-1 ring-secondary' : 'hover:bg-muted')}>
               <r.icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />

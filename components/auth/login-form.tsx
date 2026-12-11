@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field, FormAlert } from '@/components/forms/field';
 import { apiFetch } from '@/lib/client';
+import { checkForm, loginSchema } from '@/lib/validation';
+import { focusFirstError } from '@/lib/form-client';
+import { PasswordInput } from '@/components/ui/password-input';
 
 const DEMO = [
   ['Donor', 'donor@foodsphere.test'],
@@ -26,6 +29,13 @@ export function LoginForm({ notice }: { notice?: string }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const invalid = checkForm(loginSchema, { email, password }); // same rules as the server, no request when invalid
+    if (invalid) {
+      setErrors(invalid);
+      setFormError('Please correct the highlighted fields.');
+      focusFirstError(invalid);
+      return;
+    }
     setLoading(true);
     setErrors({});
     setFormError(null);
@@ -50,7 +60,7 @@ export function LoginForm({ notice }: { notice?: string }) {
             aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-error' : undefined} />
         </Field>
         <Field id="password" label="Password" error={errors.password} required>
-          <Input id="password" type="password" autoComplete="current-password" value={password}
+          <PasswordInput id="password" autoComplete="current-password" value={password}
             onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errors.password}
             aria-describedby={errors.password ? 'password-error' : undefined} />
         </Field>

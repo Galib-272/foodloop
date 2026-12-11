@@ -4,6 +4,7 @@ import { getCurrentUser, type SessionUser } from './auth';
 import type { Role } from './constants';
 import { getDb } from './db';
 import { sha256 } from './password';
+import { fieldErrors } from './validation';
 
 export class ApiError extends Error {
   constructor(
@@ -32,11 +33,7 @@ export function errorResponse(e: unknown) {
     );
   }
   if (e instanceof ZodError) {
-    const fields: Record<string, string> = {};
-    for (const issue of e.issues) {
-      const key = issue.path.join('.') || '_';
-      if (!fields[key]) fields[key] = issue.message;
-    }
+    const fields = fieldErrors(e);
     return NextResponse.json(
       { error: { code: 'validation_error', message: 'Please correct the highlighted fields.', fields } },
       { status: 400 }

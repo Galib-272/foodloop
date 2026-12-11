@@ -1,6 +1,6 @@
 import { CheckCircle2 } from 'lucide-react';
 import { Logo } from '@/components/site/logo';
-import { Reveal, StaggerItem, StaggerList } from '@/components/motion';
+import { StaggerItem, StaggerList } from '@/components/motion';
 
 export function AuthShell({
   title,
@@ -16,11 +16,10 @@ export function AuthShell({
       <div className="flex flex-col px-4 py-8 sm:px-10">
         <Logo tagline />
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
-          <Reveal>
+          {/* No fade-in here: the form is what people came for, so it shows at full contrast immediately. */}
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-2 text-muted-foreground">{subtitle}</p>}
           <div className="mt-8">{children}</div>
-          </Reveal>
         </main>
       </div>
       <aside className="relative hidden overflow-hidden bg-primary p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-end">

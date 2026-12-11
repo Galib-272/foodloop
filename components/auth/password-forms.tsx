@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field, FormAlert } from '@/components/forms/field';
 import { apiFetch } from '@/lib/client';
+import { checkForm, forgotPasswordSchema, resetPasswordSchema } from '@/lib/validation';
+import { focusFirstError } from '@/lib/form-client';
+import { PasswordInput } from '@/components/ui/password-input';
 
 export function ForgotForm() {
   const [email, setEmail] = useState('');
@@ -16,6 +19,13 @@ export function ForgotForm() {
   const [loading, setLoading] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const invalid = checkForm(forgotPasswordSchema, { email });
+    if (invalid) {
+      setFieldErr(invalid.email);
+      setMsg({ text: 'Please correct the highlighted fields.', tone: 'error' });
+      focusFirstError(invalid);
+      return;
+    }
     setLoading(true);
     const { data, error } = await apiFetch<{ message: string }>('/api/auth/forgot-password', { body: { email } });
     setLoading(false);
@@ -49,6 +59,13 @@ export function ResetForm({ token }: { token: string }) {
   const [loading, setLoading] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const invalid = checkForm(resetPasswordSchema, { token, ...form });
+    if (invalid) {
+      setErrors(invalid);
+      setFormError(invalid.token ?? 'Please correct the highlighted fields.');
+      focusFirstError(invalid);
+      return;
+    }
     setLoading(true);
     const { error } = await apiFetch('/api/auth/reset-password', { body: { token, ...form } });
     setLoading(false);
@@ -63,10 +80,10 @@ export function ResetForm({ token }: { token: string }) {
     <form onSubmit={submit} className="space-y-5" noValidate>
       <FormAlert message={formError} />
       <Field id="password" label="New Password" error={errors.password} required hint="At least 8 characters, with a letter and a number.">
-        <Input id="password" type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        <PasswordInput id="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
       </Field>
       <Field id="confirm_password" label="Confirm Password" error={errors.confirm_password} required>
-        <Input id="confirm_password" type="password" autoComplete="new-password" value={form.confirm_password} onChange={(e) => setForm({ ...form, confirm_password: e.target.value })} />
+        <PasswordInput id="confirm_password" autoComplete="new-password" value={form.confirm_password} onChange={(e) => setForm({ ...form, confirm_password: e.target.value })} />
       </Field>
       <Button type="submit" className="h-11 w-full" disabled={loading || !token}>
         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Reset Password

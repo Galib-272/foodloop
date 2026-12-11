@@ -5,16 +5,28 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM (24-hour).
 const trimmed = (min: number, max: number, label: string) =>
   z.string().trim().min(min, `${label} is required.`).max(max, `${label} is too long.`);
 
+/** Password rules shared by sign-up, password reset and account settings (browser and server). */
+export const passwordRule = z
+  .string()
+  .min(8, 'Use at least 8 characters.')
+  .max(128, 'Use at most 128 characters.')
+  .regex(/[A-Za-z]/, 'Add at least one letter.')
+  .regex(/\d/, 'Add at least one number.');
+
+/** Checked alongside the other fields (as an intersection), so a missing or different confirmation is reported in
+ *  the same pass as every other field error, not only after everything else is valid. */
+export const confirmPasswordRule = z
+  .object({ password: z.unknown(), confirm_password: z.unknown() })
+  .superRefine((d, ctx) => {
+    if (!d.confirm_password) ctx.addIssue({ code: 'custom', path: ['confirm_password'], message: 'Confirm your password.' });
+    else if (d.password !== d.confirm_password) ctx.addIssue({ code: 'custom', path: ['confirm_password'], message: 'Passwords do not match.' });
+  });
+
 export const registerSchema = z
   .object({
     full_name: trimmed(2, 100, 'Full name'),
     email: z.string().trim().toLowerCase().email('Enter a valid email address.').max(160),
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters.')
-      .max(128)
-      .regex(/[A-Za-z]/, 'Password must contain a letter.')
-      .regex(/\d/, 'Password must contain a number.'),
+    password: passwordRule,
     confirm_password: z.string(),
     role: z.enum(['donor', 'recipient', 'volunteer'], {
       errorMap: () => ({ message: 'Choose an account type.' }),
@@ -29,10 +41,29 @@ export const registerSchema = z
       errorMap: () => ({ message: 'You must accept the Terms and Privacy Policy.' }),
     }),
   })
-  .refine((d) => d.password === d.confirm_password, {
-    path: ['confirm_password'],
-    message: 'Passwords do not match.',
-  });
+  .and(confirmPasswordRule);
+
+export const resetPasswordSchema = z
+  .object({ token: z.string().min(10, 'This reset link is invalid.'), password: passwordRule, confirm_password: z.string() })
+  .and(confirmPasswordRule);
+
+export const forgotPasswordSchema = z.object({ email: z.string().trim().toLowerCase().email('Enter a valid email address.') });
+
+/** First error message per field, in the shape the forms show (used by the API and by the forms before sending). */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+  const fields: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.join('.') || '_';
+    if (!fields[key]) fields[key] = issue.message;
+  }
+  return fields;
+}
+
+/** Validates in the browser with the same schema the server uses; null when valid. */
+export function checkForm(schema: z.ZodTypeAny, data: unknown): Record<string, string> | null {
+  const r = schema.safeParse(data);
+  return r.success ? null : fieldErrors(r.error);
+}
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
