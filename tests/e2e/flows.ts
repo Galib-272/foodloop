@@ -196,6 +196,10 @@ async function main() {
   ok((await fresh.post('/api/auth/register', { full_name: 'Dup', email, password: 'Start1234', confirm_password: 'Start1234', role: 'donor', accept_terms: true })).status === 409, 'the same email cannot register twice');
   r = await fresh.get('/app');
   ok([302, 307].includes(r.status) && /onboarding/.test(r.headers.get('location') ?? ''), 'the app sends an un-onboarded donor to onboarding');
+  for (const path of ['/app/donations/new', '/app/analytics', '/app/settings']) {
+    r = await fresh.get(path);
+    ok([302, 307].includes(r.status) && /onboarding/.test(r.headers.get('location') ?? ''), `${path} also sends an un-onboarded donor to onboarding`);
+  }
   r = await fresh.post('/api/organizations/me', { organization_name: 'E2E Corner Bakery', organization_type: 'Bakery', address: 'Road 2, Dhanmondi', area: 'Dhanmondi', phone: '', contact_person: 'E2E Owner', operating_hours_open: '08:00', operating_hours_close: '22:00' });
   ok(r.status === 200, `onboarding creates the business profile (${r.status} ${r.json?.error?.message ?? ''})`);
   ok((await fresh.post('/api/donations', donationBody())).status === 403, 'an unverified donor cannot publish yet');
@@ -238,6 +242,7 @@ async function main() {
   ok(r.status === 200 && /reached the FoodLoop team/.test(r.json?.message ?? ''), 'a visitor without an account can send a message');
   r = await visitor.post('/api/contact', { name: 'Spam Bot', email: 'bot@example.com', topic: 'other', message: 'Buy cheap things now at our wonderful store today', website: 'http://spam.example' });
   ok(r.status === 200, 'bots that fill the hidden field get a normal answer');
+  ok((await visitor.post('/api/contact', { name: 'Rahim Uddin', email: 'rahim@example.com', topic: 'account', message: 'Third message: the earlier mistyped form did not count.' })).status === 200, 'mistyped submissions do not count toward the limit');
   ok((await visitor.post('/api/contact', { name: 'Rahim Uddin', email: 'rahim@example.com', topic: 'account', message: 'Fourth message within half an hour, should be limited.' })).status === 429, 'the contact form is rate limited (3 per 30 minutes)');
   let inbox = (await admin.get('/app/admin/reports')).text;
   ok(inbox.includes('Rahim Uddin') && !inbox.includes('Spam Bot'), 'admins see the real message and not the bot message');
