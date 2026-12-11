@@ -46,7 +46,7 @@ export function DonorDashboard({ user }: { user: SessionUser }) {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2" title="Leftover: actual vs AI estimate" description="Daily leftover in units (purchase − sold), all categories. The dashed line is the model’s estimate; future days show an 80% range."
-          action={<Link href="/app/forecast" className="text-sm font-medium text-secondary hover:underline">Details</Link>}>
+          action={<Link href="/app/forecast" className="inline-flex min-h-[24px] items-center text-sm font-medium text-secondary hover:underline">Details</Link>}>
           {d.chart.points.length ? <SurplusChart data={d.chart.points} unit="units" /> : <EmptyState title="No history yet" action={<Button asChild size="sm"><Link href="/app/import">Import CSV</Link></Button>}>Import your sales history to see trends and forecasts.</EmptyState>}
           {d.chart.points.length > 0 && !d.chart.forecastOk && (
             <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><Info className="h-3.5 w-3.5" />Forecasting is unavailable right now; historical data and donations still work.</p>
@@ -81,7 +81,7 @@ export function DonorDashboard({ user }: { user: SessionUser }) {
         <div className="xl:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Recent donations</h2>
-            <Link href="/app/donations" className="text-sm font-medium text-secondary hover:underline">View all</Link>
+            <Link href="/app/donations" className="inline-flex min-h-[24px] items-center text-sm font-medium text-secondary hover:underline">View all</Link>
           </div>
           <Table head={['Donation ID', 'Food Category', 'Quantity', 'Safe-Use Deadline', 'Status', 'Actions']}
             empty={d.recent.length === 0 ? <div className="p-6"><EmptyState title="No donations yet" action={<Button asChild size="sm"><Link href="/app/donations/new">Create donation</Link></Button>}>Publish your first surplus donation.</EmptyState></div> : null}>
@@ -95,7 +95,7 @@ export function DonorDashboard({ user }: { user: SessionUser }) {
                   {['available', 'requested', 'accepted', 'scheduled'].includes(r.status) && <DeadlineBadge iso={r.safe_until} />}
                 </td>
                 <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
-                <td className="px-4 py-3"><Link href={`/app/donations/${r.id}`} className="text-sm font-medium text-secondary hover:underline" aria-label={`View ${did(r.id)} (${DONATION_STATUS_LABEL[r.status]})`}>View</Link></td>
+                <td className="px-4 py-3"><Link href={`/app/donations/${r.id}`} className="inline-flex min-h-[24px] items-center text-sm font-medium text-secondary hover:underline" aria-label={`View ${did(r.id)} (${DONATION_STATUS_LABEL[r.status]})`}>View</Link></td>
               </tr>
             ))}
           </Table>

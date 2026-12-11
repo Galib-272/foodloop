@@ -53,7 +53,7 @@ export function RecipientDashboard({ user }: { user: SessionUser }) {
         <div className="xl:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Top recommended donations</h2>
-            <Link href="/app/recommended" className="text-sm font-medium text-secondary hover:underline">See all</Link>
+            <Link href="/app/recommended" className="inline-flex min-h-[24px] items-center text-sm font-medium text-secondary hover:underline">See all</Link>
           </div>
           {d.recs.length === 0 ? (
             <EmptyState title="No matching donations right now">We will notify you when a suitable donation is published.</EmptyState>
@@ -65,7 +65,7 @@ export function RecipientDashboard({ user }: { user: SessionUser }) {
             </Stagger>
           )}
         </div>
-        <Card title="Active collections" action={<Link href="/app/collections" className="text-sm font-medium text-secondary hover:underline">All</Link>}>
+        <Card title="Active collections" action={<Link href="/app/collections" className="inline-flex min-h-[24px] items-center text-sm font-medium text-secondary hover:underline">All</Link>}>
           {d.activeCol.length === 0 ? <p className="text-sm text-muted-foreground">No active collections.</p> : (
             <ul className="space-y-3">
               {d.activeCol.map((c) => (

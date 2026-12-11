@@ -62,7 +62,7 @@ export function TaskList({ tasks, mode, compact }: { tasks: Task[]; mode: 'open'
                     confirm={{ title: 'Report a failed collection', reason: { label: 'What happened?', required: true }, confirmLabel: 'Report failure', destructive: true }} />
                 </>
               )}
-              <Link href={`/app/donations/${id}`} className="ml-auto self-center text-sm font-medium text-secondary hover:underline">Details</Link>
+              <Link href={`/app/donations/${id}`} className="inline-flex min-h-[24px] items-center ml-auto self-center text-sm font-medium text-secondary hover:underline">Details</Link>
             </div>
           </StaggerItem>
         );

@@ -87,7 +87,7 @@ export function ForecastClient({ days, categories, defaults, shelfMedian, tempMe
           <h2 className="font-semibold">Tomorrow’s plan (morning inputs)</h2>
           <p className="text-xs text-muted-foreground">Only information known before the day starts is used.</p>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
           <Field id="fc-date" label="Day">
             <select id="fc-date" className={selectClass} value={date} onChange={(e) => { setDate(e.target.value); setResult(null); }}>
               {days.map((d, i) => <option key={d} value={d}>{nice(d)}{i === 0 ? ' (today)' : ''}</option>)}

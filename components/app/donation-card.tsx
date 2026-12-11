@@ -43,7 +43,7 @@ export function DonationCard({ d, footer, score, explanation, distance }: {
       </div>
       {explanation && <p className="mt-3 rounded-lg bg-accent/60 p-3 text-xs leading-relaxed text-accent-foreground">{explanation}</p>}
       <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
-        {footer ?? <Link href={`/app/donations/${d.id}`} className="text-sm font-semibold text-secondary hover:underline">View Details</Link>}
+        {footer ?? <Link href={`/app/donations/${d.id}`} className="inline-flex min-h-[24px] items-center text-sm font-semibold text-secondary hover:underline">View Details</Link>}
       </div>
     </article>
   );

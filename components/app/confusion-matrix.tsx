@@ -19,7 +19,7 @@ export function ConfusionMatrix({ matrix, labels, title }: { matrix: number[][];
   return (
     <figure>
       {title && <figcaption className="mb-2 text-sm font-medium">{title}</figcaption>}
-      <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0} role="region" aria-label={title ?? 'Confusion matrix'}>
+      <div className="relative overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0} role="region" aria-label={title ?? 'Confusion matrix'}>
         <table className="text-sm" aria-label={title ?? 'Confusion matrix'}>
           <thead>
             <tr>

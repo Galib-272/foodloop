@@ -125,7 +125,7 @@ export function ReportIssue({ donationId }: { donationId: number }) {
   const [reason, setReason] = useState('');
   const [details, setDetails] = useState('');
   const s = useSubmit();
-  if (!open) return <button onClick={() => setOpen(true)} className="text-sm font-medium text-muted-foreground underline-offset-2 hover:text-destructive hover:underline">Report an issue with this donation</button>;
+  if (!open) return <button onClick={() => setOpen(true)} className="min-h-[24px] text-sm font-medium text-muted-foreground underline-offset-2 hover:text-destructive hover:underline">Report an issue with this donation</button>;
   return (
     <form className="space-y-3 rounded-lg border p-4" onSubmit={async (e) => { e.preventDefault(); if (await s.submit(`/api/donations/${donationId}/report`, { reason, details }, 'Report sent to administrators')) setOpen(false); }}>
       <FormAlert message={s.error} />

@@ -73,3 +73,11 @@
     scroll-behavior: auto;
   }
 }
+
+/* Inside the app, a grid cell may shrink below its content's natural width, so wide tables scroll
+   inside their own box instead of pushing the whole page sideways (e.g. tablets in landscape, 1024px). */
+@layer base {
+  #main .grid > * {
+    min-width: 0;
+  }
+}

@@ -17,10 +17,10 @@ export function VolunteerDashboard({ user }: { user: SessionUser }) {
         <StatCard label="Completed Deliveries" icon={CheckCircle2} tone="green" value={d.completed.length} href="/app/tasks/completed" />
       </Stagger>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <Card title="Your assigned collections" action={<Link href="/app/tasks/assigned" className="text-sm font-medium text-secondary hover:underline">All</Link>}>
+        <Card title="Your assigned collections" action={<Link href="/app/tasks/assigned" className="inline-flex min-h-[24px] items-center text-sm font-medium text-secondary hover:underline">All</Link>}>
           <TaskList tasks={d.assigned} mode="assigned" compact />
         </Card>
-        <Card title="Open tasks near you" action={<Link href="/app/tasks" className="text-sm font-medium text-secondary hover:underline">All</Link>}>
+        <Card title="Open tasks near you" action={<Link href="/app/tasks" className="inline-flex min-h-[24px] items-center text-sm font-medium text-secondary hover:underline">All</Link>}>
           <TaskList tasks={d.open} mode="open" compact />
         </Card>
       </div>

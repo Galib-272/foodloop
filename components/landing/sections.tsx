@@ -225,7 +225,7 @@ export function AiFeatures() {
             </span>
             <h3 className="mt-5 text-xl font-semibold">{c.title}</h3>
             <p className="mt-2 leading-relaxed text-muted-foreground">{c.text}</p>
-            <Link href="/register" className="mt-4 inline-block text-sm font-semibold text-secondary hover:underline">
+            <Link href="/register" className="mt-4 inline-flex min-h-[24px] items-center text-sm font-semibold text-secondary hover:underline">
               Learn more →
             </Link>
           </article>
