@@ -8,7 +8,7 @@ import { audit } from '@/lib/audit';
 export const dynamic = 'force-dynamic';
 
 export const GET = handle<{ params: { id: string } }>(async (_req, { params }) => {
-  const user = apiUser();
+  const user = await apiUser();
   const d = getDonation(idParam(params.id));
   if (!d) throw notFound('Donation not found.');
   const v = viewerFor(user, d);
@@ -28,7 +28,7 @@ export const GET = handle<{ params: { id: string } }>(async (_req, { params }) =
 });
 
 export const PATCH = handle<{ params: { id: string } }>(async (req, { params }) => {
-  const user = apiUser(['donor']);
+  const user = await apiUser(['donor']);
   const d = getDonation(idParam(params.id));
   if (!d) throw notFound();
   if (d.donor_id !== user.id) throw forbidden('You can only edit your own donations.');

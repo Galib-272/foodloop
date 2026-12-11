@@ -5,7 +5,7 @@ import { FOOD_CATEGORIES } from '@/lib/constants';
 export const dynamic = 'force-dynamic';
 
 export const GET = handle(async (req) => {
-  const user = apiUser(['donor']);
+  const user = await apiUser(['donor']);
   const u = new URL(req.url);
   const cat = u.searchParams.get('category') ?? 'all';
   const category = cat === 'all' || (FOOD_CATEGORIES as readonly string[]).includes(cat) ? cat : 'all';

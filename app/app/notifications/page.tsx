@@ -12,8 +12,8 @@ import { StaggerItem, StaggerList } from '@/components/motion';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Notifications — FoodLoop' };
 
-export default function Notifications() {
-  const user = requireUser();
+export default async function Notifications() {
+  const user = await requireUser();
   sweepDeadlines();
   const rows = getDb().prepare('SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 200').all(user.id);
   const unread = rows.filter((r) => !r.is_read).length;
@@ -32,7 +32,7 @@ export default function Notifications() {
                 <p className="mt-1 text-xs text-muted-foreground" title={fmtDateTime(String(n.created_at))}>{relTime(String(n.created_at))}</p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1.5">
-                {n.link && <Link href={String(n.link)} className="text-sm font-medium text-secondary hover:underline">Open</Link>}
+                {n.link && <Link href={String(n.link)} className="inline-flex min-h-[24px] items-center text-sm font-medium text-secondary hover:underline">Open</Link>}
                 {!n.is_read && <ActionButton endpoint="/api/notifications" method="PATCH" body={{ ids: [Number(n.id)] }} label="Mark read" variant="ghost" />}
               </div>
             </StaggerItem>

@@ -13,8 +13,8 @@ const SUGGESTIONS: Record<string, string[]> = {
   admin: ['What accuracy does the waste risk model reach?', 'What data was the matching model trained on?', 'What can happen to a scheduled donation?', 'Does pickup distance change delivery success?'],
 };
 
-export default function AssistantPage() {
-  const user = requireUser();
+export default async function AssistantPage() {
+  const user = await requireUser();
   return (
     <div className="max-w-4xl">
       <PageHeader

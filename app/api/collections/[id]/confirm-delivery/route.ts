@@ -6,7 +6,7 @@ import { confirmDelivery } from '@/lib/donations';
 export const dynamic = 'force-dynamic';
 
 export const POST = handle<{ params: { id: string } }>(async (req, { params }) => {
-  const user = apiUser(['recipient', 'admin']);
+  const user = await apiUser(['recipient', 'admin']);
   const c = getDb().prepare('SELECT donation_id FROM collections WHERE id = ?').get(idParam(params.id));
   if (!c) throw notFound('Collection not found.');
   const b = await parseBody(req, z.object({

@@ -19,7 +19,7 @@ const action = z.object({
 });
 
 export const PATCH = handle<{ params: { id: string } }>(async (req, { params }) => {
-  const user = apiUser(['donor']);
+  const user = await apiUser(['donor']);
   const id = idParam(params.id);
   const rec = own(user.id, id);
   const json = await req.json().catch(() => null);
@@ -54,7 +54,7 @@ export const PATCH = handle<{ params: { id: string } }>(async (req, { params }) 
 
 // "Delete" archives the record — inventory history is never hard-deleted.
 export const DELETE = handle<{ params: { id: string } }>(async (_req, { params }) => {
-  const user = apiUser(['donor']);
+  const user = await apiUser(['donor']);
   const id = idParam(params.id);
   own(user.id, id);
   getDb().prepare(`UPDATE inventory_records SET status = 'archived', updated_at = ? WHERE id = ?`).run(nowIso(), id);

@@ -6,8 +6,9 @@ import { getCurrentUser, homeFor } from '@/lib/auth';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Sign In — FoodLoop' };
 
-export default function LoginPage({ searchParams }: { searchParams: { suspended?: string; reset?: string } }) {
-  const user = getCurrentUser();
+export default async function LoginPage(props: { searchParams: Promise<{ suspended?: string; reset?: string }> }) {
+  const searchParams = await props.searchParams;
+  const user = await getCurrentUser();
   if (user && user.account_status === 'active') redirect(homeFor(user.role));
   const notice = searchParams.suspended
     ? 'Your account is suspended. Please contact support.'

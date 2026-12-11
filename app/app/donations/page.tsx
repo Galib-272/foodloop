@@ -13,8 +13,9 @@ export const metadata = { title: 'My Donations — FoodLoop' };
 
 const ACTIVE = ['available', 'requested', 'accepted', 'scheduled', 'collected'];
 
-export default function MyDonations({ searchParams }: { searchParams: { q?: string; status?: string; category?: string } }) {
-  const user = requireUser(['donor']);
+export default async function MyDonations(props: { searchParams: Promise<{ q?: string; status?: string; category?: string }> }) {
+  const searchParams = await props.searchParams;
+  const user = await requireUser(['donor']);
   const status = searchParams.status ? [searchParams.status] : ACTIVE;
   const rows = listDonations({ donorId: user.id, status, category: searchParams.category || undefined, q: searchParams.q || undefined });
   return (

@@ -10,8 +10,9 @@ import { DONATION_STATUS_LABEL, FOOD_CATEGORIES, TERMINAL_STATUSES } from '@/lib
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Donation History — FoodLoop' };
 
-export default function History({ searchParams }: { searchParams: { q?: string; status?: string; category?: string } }) {
-  const user = requireUser(['donor']);
+export default async function History(props: { searchParams: Promise<{ q?: string; status?: string; category?: string }> }) {
+  const searchParams = await props.searchParams;
+  const user = await requireUser(['donor']);
   const rows = listDonations({ donorId: user.id, status: searchParams.status ? [searchParams.status] : TERMINAL_STATUSES, category: searchParams.category || undefined, q: searchParams.q || undefined });
   return (
     <>

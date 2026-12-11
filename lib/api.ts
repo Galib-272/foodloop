@@ -51,8 +51,8 @@ export function errorResponse(e: unknown) {
   );
 }
 
-export function apiUser(roles?: Role[]): SessionUser {
-  const user = getCurrentUser();
+export async function apiUser(roles?: Role[]): Promise<SessionUser> {
+  const user = await getCurrentUser();
   if (!user) throw new ApiError(401, 'unauthenticated', 'Please sign in.');
   if (user.account_status === 'suspended') throw new ApiError(403, 'suspended', 'Your account is suspended.');
   if (roles && !roles.includes(user.role)) throw forbidden();
@@ -81,10 +81,15 @@ export async function parseBody<T>(req: Request, schema: ZodSchema<T>, maxBytes 
   return schema.parse(json);
 }
 
+/** Next 15 passes dynamic route params as a Promise; handlers get them already resolved. */
+type RouteContext<C> = C extends { params: infer P } ? Omit<C, 'params'> & { params: Promise<P> } : C;
+
 export function handle<C = unknown>(fn: (req: Request, ctx: C) => Promise<unknown> | unknown) {
-  return async (req: Request, ctx: C) => {
+  return async (req: Request, ctx: RouteContext<C>) => {
     try {
-      const out = await fn(req, ctx);
+      const c = ctx as { params?: unknown } | undefined;
+      const resolved = (c && c.params !== undefined ? { ...c, params: await c.params } : ctx) as C;
+      const out = await fn(req, resolved);
       if (out instanceof Response) return out;
       return NextResponse.json(out ?? { ok: true });
     } catch (e) {

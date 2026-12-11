@@ -17,7 +17,7 @@ const schema = z.object({
 });
 
 export const POST = handle(async (req) => {
-  const user = apiUser(['donor']);
+  const user = await apiUser(['donor']);
   rateLimit(req, 'csv', 30, 60_000);
   const maxBytes = Number(getSetting('csv_max_bytes', String(CSV_MAX_BYTES)));
   const len = Number(req.headers.get('content-length') ?? 0);
@@ -87,7 +87,7 @@ export const POST = handle(async (req) => {
 });
 
 export const GET = handle(async () => {
-  const user = apiUser(['donor']);
+  const user = await apiUser(['donor']);
   return {
     imports: getDb().prepare('SELECT id, file_name, import_status, row_count, error_count, created_at FROM csv_imports WHERE user_id = ? ORDER BY created_at DESC LIMIT 20').all(user.id),
   };

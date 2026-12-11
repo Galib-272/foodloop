@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 // Admin listing of organizations, filterable by kind and verification status.
 export const GET = handle(async (req) => {
-  apiUser(['admin']);
+  await apiUser(['admin']);
   const url = new URL(req.url);
   const kind = url.searchParams.get('kind');
   const status = url.searchParams.get('status');

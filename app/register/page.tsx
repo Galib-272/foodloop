@@ -6,8 +6,9 @@ import { getCurrentUser, homeFor } from '@/lib/auth';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Create Account — FoodLoop' };
 
-export default function RegisterPage({ searchParams }: { searchParams: { role?: string } }) {
-  const user = getCurrentUser();
+export default async function RegisterPage(props: { searchParams: Promise<{ role?: string }> }) {
+  const searchParams = await props.searchParams;
+  const user = await getCurrentUser();
   if (user && user.account_status === 'active') redirect(homeFor(user.role));
   return (
     <AuthShell title="Create your account" subtitle="Join a coordinated food rescue network. Organization details come next.">

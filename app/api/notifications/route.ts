@@ -6,7 +6,7 @@ import { sweepDeadlines } from '@/lib/donations';
 export const dynamic = 'force-dynamic';
 
 export const GET = handle(async () => {
-  const user = apiUser();
+  const user = await apiUser();
   sweepDeadlines();
   const db = getDb();
   return {
@@ -16,7 +16,7 @@ export const GET = handle(async () => {
 });
 
 export const PATCH = handle(async (req) => {
-  const user = apiUser();
+  const user = await apiUser();
   const b = await parseBody(req, z.object({ ids: z.array(z.number().int()).optional(), all: z.boolean().optional() }));
   const db = getDb();
   if (b.all) db.prepare('UPDATE notifications SET is_read = 1 WHERE user_id = ?').run(user.id);

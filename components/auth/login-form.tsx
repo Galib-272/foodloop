@@ -65,7 +65,7 @@ export function LoginForm({ notice }: { notice?: string }) {
             aria-describedby={errors.password ? 'password-error' : undefined} />
         </Field>
         <div className="flex justify-end">
-          <Link href="/forgot-password" className="text-sm font-medium text-secondary hover:underline">Forgot Password?</Link>
+          <Link href="/forgot-password" className="inline-flex min-h-[24px] items-center text-sm font-medium text-secondary hover:underline">Forgot Password?</Link>
         </div>
         <Button type="submit" className="h-11 w-full" disabled={loading}>
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Sign In

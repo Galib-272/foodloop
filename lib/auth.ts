@@ -21,38 +21,40 @@ export type SessionUser = {
 };
 
 /** Secure cookies only when actually served over HTTPS (so `npm start` on http://localhost still works). */
-function isHttps() {
-  const h = headers();
+async function isHttps() {
+  const h = await headers();
   const proto = h.get('x-forwarded-proto');
   if (proto) return proto.split(',')[0].trim() === 'https';
   const host = h.get('host') ?? '';
   return process.env.NODE_ENV === 'production' && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
 }
 
-export function createSession(userId: number) {
+export async function createSession(userId: number) {
   const token = randomToken();
   const expires = new Date(Date.now() + SESSION_DAYS * 86400_000);
   const db = getDb();
   db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)')
     .run(sha256(token), userId, expires.toISOString(), nowIso());
   removeExpiredTokens();
-  cookies().set(SESSION_COOKIE, token, {
+  const secure = await isHttps();
+  (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: isHttps(),
+    secure,
     path: '/',
     expires,
   });
 }
 
-export function destroySession() {
-  const token = cookies().get(SESSION_COOKIE)?.value;
+export async function destroySession() {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
   if (token) getDb().prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(token));
-  cookies().delete(SESSION_COOKIE);
+  jar.delete(SESSION_COOKIE);
 }
 
-export function getCurrentUser(): SessionUser | null {
-  const token = cookies().get(SESSION_COOKIE)?.value;
+export async function getCurrentUser(): Promise<SessionUser | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const row = getDb()
     .prepare(
@@ -69,10 +71,13 @@ export function getCurrentUser(): SessionUser | null {
 }
 
 /** For server components/pages: redirects instead of throwing. */
-export function requireUser(roles?: Role[]): SessionUser {
-  const user = getCurrentUser();
+export async function requireUser(roles?: Role[], opts: { allowWithoutProfile?: boolean } = {}): Promise<SessionUser> {
+  const user = await getCurrentUser();
   if (!user) redirect('/login');
   if (user.account_status === 'suspended') redirect('/login?suspended=1');
+  // Checked here as well as in the app layout: Next renders a layout and its page at the same time, so the
+  // layout's redirect alone does not stop a page from running for a donor/recipient without an organization.
+  if ((user.role === 'donor' || user.role === 'recipient') && !user.org_id && !opts.allowWithoutProfile) redirect('/onboarding');
   if (roles && !roles.includes(user.role)) redirect('/app?denied=1');
   return user;
 }
@@ -99,8 +104,8 @@ export function removeExpiredTokens() {
 }
 
 /** Ends every session of this user except the one making the request (used after a password change). */
-export function signOutOtherSessions(userId: number): number {
-  const token = cookies().get(SESSION_COOKIE)?.value;
+export async function signOutOtherSessions(userId: number): Promise<number> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const r = getDb()
     .prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?')
     .run(userId, token ? sha256(token) : '');

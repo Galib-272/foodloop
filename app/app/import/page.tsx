@@ -17,8 +17,8 @@ const DESCRIPTIONS: Record<string, string> = {
   shelf_life_days: 'Optional, number of days', storage_temperature: 'Optional, °C', promotion: 'Optional, Yes/No or 1/0', weather: 'Optional: Sunny, Cloudy, Rainy or Hot',
 };
 
-export default function ImportPage() {
-  const user = requireUser(['donor']);
+export default async function ImportPage() {
+  const user = await requireUser(['donor']);
   const maxKb = Math.round(Number(getSetting('csv_max_bytes', String(CSV_MAX_BYTES))) / 1024);
   const imports = getDb().prepare('SELECT * FROM csv_imports WHERE user_id = ? ORDER BY created_at DESC LIMIT 15').all(user.id);
   return (

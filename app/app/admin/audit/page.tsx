@@ -8,7 +8,8 @@ export const metadata = { title: 'Audit Logs — FoodLoop' };
 
 const ENTITIES = ['user', 'organization', 'donation', 'inventory', 'csv_import', 'report', 'settings'];
 
-export default function Audit({ searchParams }: { searchParams: { q?: string; entity?: string } }) {
+export default async function Audit(props: { searchParams: Promise<{ q?: string; entity?: string }> }) {
+  const searchParams = await props.searchParams;
   const logs = auditLogs({ q: searchParams.q, entity: searchParams.entity || undefined });
   return (
     <>

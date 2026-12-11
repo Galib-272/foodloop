@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 // Donor: ranked recipients for a donation. Recipient: ranked donations for their organization.
 export const POST = handle(async (req) => {
-  const user = apiUser(['donor', 'recipient', 'admin']);
+  const user = await apiUser(['donor', 'recipient', 'admin']);
   const b = await parseBody(req, z.object({ donation_id: z.coerce.number().int().positive().optional() }));
   if (user.role === 'recipient') {
     const org = getOrgByUser(user.id);

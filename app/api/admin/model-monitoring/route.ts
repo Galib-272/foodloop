@@ -3,6 +3,6 @@ import { modelMonitoring } from '@/lib/admin';
 
 export const dynamic = 'force-dynamic';
 export const GET = handle(async () => {
-  apiUser(['admin']);
+  await apiUser(['admin']);
   return modelMonitoring();
 });

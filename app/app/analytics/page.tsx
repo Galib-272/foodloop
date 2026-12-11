@@ -12,8 +12,8 @@ export const metadata = { title: 'Impact Analytics — FoodLoop' };
 
 const pct = (r: number | null) => (r == null ? '—' : `${Math.round(r * 100)}%`);
 
-export default function AnalyticsPage() {
-  const user = requireUser(['donor', 'recipient']);
+export default async function AnalyticsPage() {
+  const user = await requireUser(['donor', 'recipient']);
   const exportBtn = <Button asChild variant="outline"><a href="/api/analytics/export"><Download className="mr-2 h-4 w-4" />Export impact report (CSV)</a></Button>;
   if (user.role === 'donor') {
     const a = donorAnalytics(user.id);

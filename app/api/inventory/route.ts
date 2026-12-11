@@ -6,7 +6,7 @@ import { audit } from '@/lib/audit';
 export const dynamic = 'force-dynamic';
 
 export const GET = handle(async (req) => {
-  const user = apiUser(['donor']);
+  const user = await apiUser(['donor']);
   const u = new URL(req.url);
   const showArchived = u.searchParams.get('archived') === '1';
   return {
@@ -17,7 +17,7 @@ export const GET = handle(async (req) => {
 });
 
 export const POST = handle(async (req) => {
-  const user = apiUser(['donor']);
+  const user = await apiUser(['donor']);
   const b = await parseBody(req, inventorySchema);
   const now = nowIso();
   const safe = b.safe_until ? new Date(b.safe_until).toISOString() : b.shelf_life_days != null

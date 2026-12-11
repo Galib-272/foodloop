@@ -8,8 +8,8 @@ import { ROLE_LABEL } from '@/lib/constants';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Profile & Settings — FoodLoop' };
 
-export default function Settings() {
-  const user = requireUser();
+export default async function Settings() {
+  const user = await requireUser();
   const org = user.role === 'donor' || user.role === 'recipient' ? getOrgByUser(user.id) : null;
   const initial: OrgFormValues | null = org
     ? {

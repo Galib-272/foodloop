@@ -16,7 +16,7 @@ const schema = z.object({
 });
 
 export const PATCH = handle(async (req) => {
-  const user = apiUser();
+  const user = await apiUser();
   const b = await parseBody(req, schema);
   const db = getDb();
   if (b.new_password) {
@@ -27,7 +27,7 @@ export const PATCH = handle(async (req) => {
     if (!b.current_password || !verifyPassword(b.current_password, String(row.password_hash)))
       throw badRequest('Please correct the highlighted fields.', { current_password: 'Current password is incorrect.' });
     db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(b.new_password), user.id);
-    const ended = signOutOtherSessions(user.id); // anyone else signed in to this account is signed out
+    const ended = await signOutOtherSessions(user.id); // anyone else signed in to this account is signed out
     audit(user.id, 'user.password_change', 'user', user.id, null, { other_sessions_ended: ended });
   }
   db.prepare('UPDATE users SET full_name = ?, phone = ?, updated_at = ? WHERE id = ?').run(b.full_name, b.phone || null, nowIso(), user.id);

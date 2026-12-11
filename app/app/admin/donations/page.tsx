@@ -7,7 +7,8 @@ import { DONATION_STATUSES, DONATION_STATUS_LABEL, FOOD_CATEGORIES } from '@/lib
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Donation Management — FoodLoop' };
 
-export default function AdminDonations({ searchParams }: { searchParams: { q?: string; status?: string; category?: string } }) {
+export default async function AdminDonations(props: { searchParams: Promise<{ q?: string; status?: string; category?: string }> }) {
+  const searchParams = await props.searchParams;
   const rows = listDonations({ status: searchParams.status ? [searchParams.status] : undefined, category: searchParams.category || undefined, q: searchParams.q || undefined });
   return (
     <>

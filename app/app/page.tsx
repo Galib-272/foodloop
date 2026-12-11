@@ -8,8 +8,9 @@ import { Notice } from '@/components/app/ui';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Dashboard — FoodLoop' };
 
-export default function DashboardPage({ searchParams }: { searchParams: { denied?: string } }) {
-  const user = requireUser();
+export default async function DashboardPage(props: { searchParams: Promise<{ denied?: string }> }) {
+  const searchParams = await props.searchParams;
+  const user = await requireUser();
   if (user.role === 'admin') redirect('/app/admin');
   return (
     <>

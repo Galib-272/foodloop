@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 // Public-safe organization summary. Contact details only for admins or the owner.
 export const GET = handle<{ params: { id: string } }>(async (_req, { params }) => {
-  const user = apiUser();
+  const user = await apiUser();
   const org = getOrg(idParam(params.id));
   if (!org) throw notFound();
   const full = user.role === 'admin' || org.user_id === user.id;

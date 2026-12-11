@@ -4,7 +4,7 @@ import { apiUser, handle } from '@/lib/api';
 export const dynamic = 'force-dynamic';
 
 export const GET = handle(async () => {
-  const user = apiUser();
+  const user = await apiUser();
   const base = `SELECT c.*, d.item_name, d.food_category, d.quantity_available, d.unit, d.status AS donation_status, d.safe_until, d.area
                 FROM collections c JOIN donations d ON d.id = c.donation_id JOIN donation_requests r ON r.id = c.request_id`;
   const db = getDb();

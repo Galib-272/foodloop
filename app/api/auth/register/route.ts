@@ -24,6 +24,6 @@ export const POST = handle(async (req) => {
         data.role === 'volunteer' ? 1 : 0, now, now).lastInsertRowid
   );
   audit(id, 'user.register', 'user', id, null, { role: data.role });
-  createSession(id);
+  await createSession(id);
   return { ok: true, redirect: data.role === 'volunteer' ? '/app' : '/onboarding' };
 });

@@ -5,7 +5,7 @@ import { markContactHandled } from '@/lib/contact';
 export const dynamic = 'force-dynamic';
 
 export const PATCH = handle<{ params: { id: string } }>(async (req, { params }) => {
-  const user = apiUser(['admin']);
+  const user = await apiUser(['admin']);
   await parseBody(req, z.object({ status: z.literal('handled') }));
   if (!markContactHandled(user.id, idParam(params.id))) throw notFound('Message not found or already handled.');
   return { ok: true };

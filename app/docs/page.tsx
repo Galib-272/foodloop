@@ -41,7 +41,7 @@ function Stat({ value, label, note }: { value: string; label: string; note?: str
 
 function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0} role="region" aria-label={`Table: ${head.join(', ')}`}>
+    <div className="relative overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0} role="region" aria-label={`Table: ${head.join(', ')}`}>
       <table className="w-full text-left text-sm">
         <thead className="bg-muted/60 text-foreground">
           <tr>{head.map((h) => <th key={h} scope="col" className="px-3 py-2 font-semibold">{h}</th>)}</tr>
@@ -241,7 +241,7 @@ export default function DocsPage() {
 
             <Section id="stack" icon={Boxes} title="Tech stack">
               <div className="flex flex-wrap gap-2">
-                {['Next.js 13', 'React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'Recharts', 'Zod', 'SQLite', 'Turso (libSQL)', 'Vercel', 'Python', 'pandas',
+                {['Next.js 15', 'React 19', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'Recharts', 'Zod', 'SQLite', 'Turso (libSQL)', 'Vercel', 'Python', 'pandas',
                   'scikit-learn', 'XGBoost', 'LightGBM', 'Jupyter + nbclient', 'sqlite-vec', 'SQLite FTS5', 'Kùzu', 'LangGraph', 'Ollama', 'DuckDB', 'Delta Lake',
                   'MCP TypeScript SDK', 'n8n', 'Open-Meteo', 'Playwright'].map((t) => (
                   <span key={t} className="rounded-full border bg-card px-3 py-1 text-sm text-foreground">{t}</span>

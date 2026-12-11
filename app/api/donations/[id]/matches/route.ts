@@ -5,7 +5,7 @@ import { matchesForDonation, WEIGHTS } from '@/lib/matching';
 export const dynamic = 'force-dynamic';
 
 export const GET = handle<{ params: { id: string } }>(async (_req, { params }) => {
-  const user = apiUser(['donor', 'admin']);
+  const user = await apiUser(['donor', 'admin']);
   const d = getDonation(idParam(params.id));
   if (!d) throw notFound();
   if (user.role !== 'admin' && d.donor_id !== user.id) throw forbidden();

@@ -18,8 +18,9 @@ const STATUS: Record<string, [string, 'green' | 'default' | 'amber' | 'red' | 'b
   in_stock: ['In stock', 'green'], sold: ['Sold', 'default'], wasted: ['Wasted', 'red'], donation: ['For donation', 'blue'], archived: ['Archived', 'default'],
 };
 
-export default function InventoryPage({ searchParams }: { searchParams: { q?: string; category?: string; status?: string } }) {
-  const user = requireUser(['donor']);
+export default async function InventoryPage(props: { searchParams: Promise<{ q?: string; category?: string; status?: string }> }) {
+  const searchParams = await props.searchParams;
+  const user = await requireUser(['donor']);
   const db = getDb();
   const where = ['donor_id = ?'];
   const p: (string | number)[] = [user.id];

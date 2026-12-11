@@ -4,8 +4,8 @@ import { requireUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const user = requireUser();
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireUser();
   if ((user.role === 'donor' || user.role === 'recipient') && !user.org_id) redirect('/onboarding');
   return (
     <AppShell

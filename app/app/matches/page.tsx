@@ -11,8 +11,8 @@ import { Stagger } from '@/components/motion';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Recipient Matches — FoodLoop' };
 
-export default function Matches() {
-  const user = requireUser(['donor']);
+export default async function Matches() {
+  const user = await requireUser(['donor']);
   const open = listDonations({ donorId: user.id, status: ['available', 'requested'], activeOnly: true });
   return (
     <>

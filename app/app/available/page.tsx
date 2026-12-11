@@ -20,8 +20,9 @@ export const metadata = { title: 'Available Donations — FoodLoop' };
 
 type SP = { q?: string; category?: string; storage?: string; distance?: string; deadline?: string; verified?: string; minqty?: string; view?: string; eligible?: string };
 
-export default function Available({ searchParams: sp }: { searchParams: SP }) {
-  const user = requireUser(['recipient', 'admin']);
+export default async function Available(props: { searchParams: Promise<SP> }) {
+  const sp = await props.searchParams;
+  const user = await requireUser(['recipient', 'admin']);
   const org = getOrgByUser(user.id);
   // Default to the organization's accepted categories ("donations that meet requirements").
   const onlyEligible = sp.eligible !== '0' && !!org;
@@ -73,7 +74,7 @@ export default function Available({ searchParams: sp }: { searchParams: SP }) {
               <DonationCard key={d.id} d={redact(d, viewerFor(user, d))} distance={dist}
                 explanation={reason ? `Not eligible for your organization: ${reason}.` : undefined}
                 footer={<>
-                  <Link href={`/app/donations/${d.id}`} className="text-sm font-semibold text-secondary hover:underline">View Details</Link>
+                  <Link href={`/app/donations/${d.id}`} className="inline-flex min-h-[24px] items-center text-sm font-semibold text-secondary hover:underline">View Details</Link>
                   {user.role === 'recipient' && <span className="ml-auto"><ActionButton endpoint={`/api/donations/${d.id}/decline-recommendation`} label="Not for us" variant="ghost" success="Hidden from your recommendations" /></span>}
                 </>} />
             ))}

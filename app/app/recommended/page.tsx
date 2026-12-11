@@ -12,8 +12,8 @@ import { Stagger } from '@/components/motion';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Recommended Matches — FoodLoop' };
 
-export default function Recommended() {
-  const user = requireUser(['recipient']);
+export default async function Recommended() {
+  const user = await requireUser(['recipient']);
   const org = getOrgByUser(user.id)!;
   const recs = recommendationsForRecipient(org, listDonations({ status: ['available', 'requested'], activeOnly: true, verifiedDonorOnly: true }));
   return (
@@ -25,7 +25,7 @@ export default function Recommended() {
           {recs.map(({ donation, match }) => (
             <DonationCard key={donation.id} d={redact(donation, viewerFor(user, donation))} score={match.score} explanation={match.explanation} distance={match.distance_km}
               footer={<>
-                <Link href={`/app/donations/${donation.id}`} className="text-sm font-semibold text-secondary hover:underline">View & request</Link>
+                <Link href={`/app/donations/${donation.id}`} className="inline-flex min-h-[24px] items-center text-sm font-semibold text-secondary hover:underline">View & request</Link>
                 <span className="ml-auto"><ActionButton endpoint={`/api/donations/${donation.id}/decline-recommendation`} label="Decline" variant="ghost" success="Recommendation declined" /></span>
               </>} />
           ))}

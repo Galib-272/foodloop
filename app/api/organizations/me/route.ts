@@ -7,7 +7,7 @@ import { audit, notify } from '@/lib/audit';
 export const dynamic = 'force-dynamic';
 
 export const GET = handle(async () => {
-  const user = apiUser(['donor', 'recipient']);
+  const user = await apiUser(['donor', 'recipient']);
   return { organization: getOrgByUser(user.id) };
 });
 
@@ -20,7 +20,7 @@ async function readOrg(req: Request, role: 'donor' | 'recipient') {
 }
 
 export const POST = handle(async (req) => {
-  const user = apiUser(['donor', 'recipient']);
+  const user = await apiUser(['donor', 'recipient']);
   if (getOrgByUser(user.id)) throw conflict('An organization profile already exists for this account.');
   const role = user.role as 'donor' | 'recipient';
   const d = await readOrg(req, role);
@@ -47,7 +47,7 @@ export const POST = handle(async (req) => {
 });
 
 export const PATCH = handle(async (req) => {
-  const user = apiUser(['donor', 'recipient']);
+  const user = await apiUser(['donor', 'recipient']);
   const org = getOrgByUser(user.id);
   if (!org) throw badRequest('Complete onboarding first.');
   const d = await readOrg(req, user.role as 'donor' | 'recipient');

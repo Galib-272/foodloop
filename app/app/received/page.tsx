@@ -9,8 +9,8 @@ import { did, fmtDateTime, qty } from '@/lib/format';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Received Donations — FoodLoop' };
 
-export default function Received() {
-  const user = requireUser(['recipient']);
+export default async function Received() {
+  const user = await requireUser(['recipient']);
   const rows = recipientRequests(user.id).filter((r) => r.status === 'accepted' && r.donation_status === 'delivered');
   return (
     <>

@@ -21,7 +21,7 @@ export const POST = handle(async (req) => {
   if (user.account_status === 'suspended') {
     throw new ApiError(403, 'suspended', 'This account is suspended. Please contact support.');
   }
-  createSession(Number(user.id));
+  await createSession(Number(user.id));
   const role = user.role as Role;
   const redirect = !user.onboarded && (role === 'donor' || role === 'recipient') ? '/onboarding' : homeFor(role);
   return { ok: true, redirect };

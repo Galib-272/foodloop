@@ -11,8 +11,8 @@ export const metadata = { title: 'Active Collections — FoodLoop' };
 
 const NEXT: Record<string, string> = { accepted: 'Schedule a pickup time', scheduled: 'Collect the food, then mark it collected', collected: 'Confirm the quantity received' };
 
-export default function Collections() {
-  const user = requireUser(['recipient']);
+export default async function Collections() {
+  const user = await requireUser(['recipient']);
   const rows = recipientRequests(user.id).filter((r) => r.status === 'accepted' && ['accepted', 'scheduled', 'collected'].includes(String(r.donation_status)));
   return (
     <>
@@ -35,7 +35,7 @@ export default function Collections() {
               </dl>
               <div className="mt-4 flex items-center justify-between gap-2 border-t pt-3">
                 <p className="text-sm"><span className="text-muted-foreground">Next step: </span>{NEXT[String(r.donation_status)]}</p>
-                <Link href={`/app/donations/${r.donation_id}`} className="text-sm font-semibold text-secondary hover:underline">Open</Link>
+                <Link href={`/app/donations/${r.donation_id}`} className="inline-flex min-h-[24px] items-center text-sm font-semibold text-secondary hover:underline">Open</Link>
               </div>
             </article>
           ))}

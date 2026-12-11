@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 // Exportable impact report (confirmed deliveries only). Cells are protected against formula injection.
 export async function GET() {
   try {
-    const user = apiUser(['donor', 'recipient', 'admin']);
+    const user = await apiUser(['donor', 'recipient', 'admin']);
     const scope = user.role === 'donor' ? 'AND d.donor_id = ?' : user.role === 'recipient' ? 'AND r.recipient_id = ?' : '';
     const rows = getDb()
       .prepare(

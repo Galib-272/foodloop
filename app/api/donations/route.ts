@@ -9,7 +9,7 @@ import { notify } from '@/lib/audit';
 export const dynamic = 'force-dynamic';
 
 export const GET = handle(async (req) => {
-  const user = apiUser();
+  const user = await apiUser();
   const u = new URL(req.url);
   const status = u.searchParams.get('status')?.split(',').filter(Boolean);
   const category = u.searchParams.get('category') || undefined;
@@ -22,7 +22,7 @@ export const GET = handle(async (req) => {
 });
 
 export const POST = handle(async (req) => {
-  const user = apiUser(['donor']);
+  const user = await apiUser(['donor']);
   requireVerified(user, 'publish donations');
   const d = await parseBody(req, donationSchema);
   const id = insertDonation(user, d);

@@ -19,9 +19,10 @@ import { Stagger, StaggerItem, StaggerList } from '@/components/motion';
 export const dynamic = 'force-dynamic';
 
 /** Browser-tab title with the food name, but only for people allowed to see this donation. */
-export function generateMetadata({ params }: { params: { id: string } }) {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const fallback = { title: 'Donation — FoodLoop' };
-  const user = getCurrentUser();
+  const user = await getCurrentUser();
   const d = user ? getDonation(Number(params.id)) : null;
   if (!user || !d) return fallback;
   const v = viewerFor(user, d);
@@ -38,8 +39,9 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-export default function DonationDetail({ params }: { params: { id: string } }) {
-  const user = requireUser();
+export default async function DonationDetail(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const user = await requireUser();
   sweepDeadlines();
   const raw = getDonation(Number(params.id));
   if (!raw) notFound();
@@ -75,7 +77,7 @@ export default function DonationDetail({ params }: { params: { id: string } }) {
   return (
     <>
       <Link href={user.role === 'donor' ? '/app/donations' : user.role === 'recipient' ? '/app/available' : user.role === 'admin' ? '/app/admin/donations' : '/app/tasks'}
-        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back</Link>
+        className="mb-4 inline-flex min-h-[24px] items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back</Link>
       <PageHeader eyebrow={`${d.food_category} · ${did(d.id)}`} title={d.item_name}
         description={<span className="flex flex-wrap items-center gap-2"><StatusBadge status={d.status} />{active && <DeadlineBadge iso={d.safe_until} />}<span className="text-sm">Published {relTime(d.created_at)}</span></span>}
         actions={v.isOwner && d.status === 'available' && pendingReqs.length === 0 ? <Button asChild variant="outline"><Link href={`/app/donations/new?edit=${d.id}`}>Edit</Link></Button> : undefined} />

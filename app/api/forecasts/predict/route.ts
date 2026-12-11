@@ -17,7 +17,7 @@ const schema = z.object({
 });
 
 export const POST = handle(async (req) => {
-  const user = apiUser(['donor']);
+  const user = await apiUser(['donor']);
   rateLimit(req, 'predict', 60, 60_000);
   const b = await parseBody(req, schema);
   return runForecast(user.id, { ...b, weather: b.weather ?? null });

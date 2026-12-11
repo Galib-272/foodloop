@@ -28,8 +28,13 @@ production deploy (`live-smoke.yml`) and checks the live site's `/api/health` ev
 Never edit the base schema for an existing table. Add a new entry to `lib/migrations.ts` (append only, new id,
 statements safe to run twice). Migrations run automatically on local SQLite and on the live Turso database.
 
+## Next.js 15 rules
+- `getCurrentUser()`, `requireUser()` and `apiUser()` are async: always `await` them (they read the session cookie).
+- Page `params`/`searchParams` are Promises: `export default async function Page(props: { searchParams: Promise<{ q?: string }> })`, then `const searchParams = await props.searchParams`. Route handlers wrapped in `handle()` receive params already resolved.
+- A layout's `redirect()` does not stop its page from rendering, so checks a page depends on belong in `requireUser()` (it already sends donors/recipients without a profile to `/onboarding`).
+
 ## Project map
-- `app/`, `components/`, `lib/` — Next.js 13 app (App Router), SQLite locally / Turso in production.
+- `app/`, `components/`, `lib/` — Next.js 15 app (App Router, React 19), SQLite locally / Turso in production.
 - `lib/ml/` — runs the exported models (`lib/model/*.json`) in TypeScript. Do not edit the JSON by hand.
 - `ml/waste`, `ml/matching` — notebooks that train and export the two models. Retrain there, never in the app.
 - `ml/warehouse` — DuckDB warehouse and Delta Lake layers (offline analytics).

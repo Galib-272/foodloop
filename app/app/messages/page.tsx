@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Coordination Updates — FoodLoop' };
 
 // Status updates on donations you are involved in. Real-time chat is a future feature.
-export default function Messages() {
-  const user = requireUser();
+export default async function Messages() {
+  const user = await requireUser();
   const scope =
     user.role === 'admin' ? '1=1'
       : user.role === 'donor' ? 'd.donor_id = ?'

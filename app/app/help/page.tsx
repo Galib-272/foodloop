@@ -14,8 +14,8 @@ const GUIDES: Record<string, string[]> = {
   admin: ['Review Verification Requests and approve or reject with a reason.', 'Resolve Reported Issues and record corrections — all are audit-logged.', 'Monitor model performance and prediction failures in ML Model Monitoring.'],
 };
 
-export default function Help() {
-  const user = requireUser();
+export default async function Help() {
+  const user = await requireUser();
   return (
     <div className="max-w-4xl">
       <PageHeader title="Help & Support" />

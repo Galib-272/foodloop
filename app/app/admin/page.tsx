@@ -34,7 +34,7 @@ export default function AdminOverview() {
         <Card title="User registration trend" description="New accounts per month">
           <SimpleBars height={240} data={p.registrations.map((r) => ({ name: r.month, value: r.users }))} color="#2f7fc4" />
         </Card>
-        <Card title="Donation categories" description="All published donations" action={<Link href="/app/admin/analytics" className="text-sm font-medium text-secondary hover:underline">More analytics</Link>}>
+        <Card title="Donation categories" description="All published donations" action={<Link href="/app/admin/analytics" className="inline-flex min-h-[24px] items-center text-sm font-medium text-secondary hover:underline">More analytics</Link>}>
           <SimpleBars horizontal height={240} data={p.categories.map((c) => ({ name: c.category, value: c.count }))} />
         </Card>
       </div>

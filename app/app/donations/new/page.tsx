@@ -10,8 +10,9 @@ import { redirect } from 'next/navigation';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Create Donation — FoodLoop' };
 
-export default function NewDonation({ searchParams }: { searchParams: { forecast?: string; inventory?: string; edit?: string } }) {
-  const user = requireUser(['donor']);
+export default async function NewDonation(props: { searchParams: Promise<{ forecast?: string; inventory?: string; edit?: string }> }) {
+  const searchParams = await props.searchParams;
+  const user = await requireUser(['donor']);
   const org = getOrgByUser(user.id)!;
   const now = new Date();
   let v: DonationFormValues = {

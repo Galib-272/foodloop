@@ -4,6 +4,6 @@ import { handle } from '@/lib/api';
 export const dynamic = 'force-dynamic';
 
 export const POST = handle(async () => {
-  destroySession();
+  await destroySession();
   return { ok: true };
 });

@@ -11,8 +11,8 @@ import { fmtDate, fmtDateTime } from '@/lib/format';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'AI Surplus Forecast — FoodLoop' };
 
-export default function ForecastPage() {
-  const user = requireUser(['donor']);
+export default async function ForecastPage() {
+  const user = await requireUser(['donor']);
   const model = loadModel();
   const categories = donorCategories(user.id);
   const today = dhakaToday();

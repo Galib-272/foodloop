@@ -36,10 +36,8 @@ const nextConfig = {
   },
   images: { unoptimized: true },
   poweredByHeader: false,
-  experimental: {
-    // Native database driver used on Vercel: keep it as a normal Node require so it is traced into the server bundle.
-    serverComponentsExternalPackages: ['libsql'],
-  },
+  // Native database driver used on Vercel: keep it as a normal Node require so it is traced into the server bundle.
+  serverExternalPackages: ['libsql'],
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

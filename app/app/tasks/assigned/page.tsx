@@ -6,8 +6,8 @@ import { volunteerDashboard } from '@/lib/dashboard';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Assigned Collections — FoodLoop' };
 
-export default function Page() {
-  const user = requireUser(['volunteer']);
+export default async function Page() {
+  const user = await requireUser(['volunteer']);
   const d = volunteerDashboard(user.id);
   return (
     <>

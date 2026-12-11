@@ -1,5 +1,5 @@
 import './globals.css';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
 import { MotionProvider } from '@/components/motion';
@@ -11,12 +11,13 @@ const DESCRIPTION =
   'FoodLoop helps businesses predict surplus food, connect with suitable recipient organizations, and coordinate food rescue before edible food goes to waste.';
 
 // Icons (app/icon.svg, app/apple-icon.png) and the link-preview image (app/opengraph-image.png) are picked up from files.
+export const viewport: Viewport = { themeColor: '#1e523a' };
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'FoodLoop — Food Waste Zero',
   description: DESCRIPTION,
   applicationName: 'FoodLoop',
-  themeColor: '#1e523a',
   openGraph: {
     type: 'website',
     siteName: 'FoodLoop',

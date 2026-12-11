@@ -7,8 +7,8 @@ import { getOrgByUser } from '@/lib/orgs';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Set up your profile — FoodLoop' };
 
-export default function OnboardingPage() {
-  const user = requireUser();
+export default async function OnboardingPage() {
+  const user = await requireUser(undefined, { allowWithoutProfile: true });
   if (user.role !== 'donor' && user.role !== 'recipient') redirect('/app');
   if (getOrgByUser(user.id)) redirect('/app');
   const kind = user.role;

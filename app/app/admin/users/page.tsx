@@ -9,8 +9,9 @@ import { fmtDate } from '@/lib/format';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'User Management — FoodLoop' };
 
-export default function Users({ searchParams }: { searchParams: { q?: string; role?: string; verification?: string } }) {
-  const me = requireUser(['admin']);
+export default async function Users(props: { searchParams: Promise<{ q?: string; role?: string; verification?: string }> }) {
+  const searchParams = await props.searchParams;
+  const me = await requireUser(['admin']);
   const users = listUsers({ q: searchParams.q, role: searchParams.role || undefined, verification: searchParams.verification || undefined });
   return (
     <>
