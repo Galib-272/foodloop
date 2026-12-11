@@ -12,7 +12,6 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 // Same categories as the Kaggle food-waste dataset the AI model was trained on.
 export const FOOD_CATEGORIES = ['Prepared Food', 'Bakery', 'Fruits', 'Vegetables', 'Dairy', 'Meat'] as const;
-export type FoodCategory = (typeof FOOD_CATEGORIES)[number];
 
 // Quantities in different units are never added together. "units" matches the Kaggle dataset (items/packs).
 export const UNITS = ['units', 'kg', 'liters', 'portions'] as const;
@@ -106,7 +105,6 @@ export const TERMINAL_STATUSES: DonationStatus[] = [
 ];
 
 export const REQUEST_STATUSES = ['pending', 'offered', 'accepted', 'rejected', 'withdrawn', 'cancelled'] as const;
-export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 
 export const TASK_STATUSES = ['unassigned', 'assigned', 'accepted', 'at_pickup', 'collected', 'delivered', 'failed'] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];

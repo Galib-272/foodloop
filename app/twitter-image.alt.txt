@@ -1,1 +1,0 @@
-FoodLoop — predict surplus food and rescue it before it is wasted. AI waste forecasts, smart matching and volunteer pickups in Dhaka.
