@@ -11,7 +11,7 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-On first start the app creates `data/foodsphere-v2.db` and seeds demo data. The two demo donors' sales history is **real rows from the Kaggle food-waste dataset** (dates shifted to end yesterday); donations, organizations and users are fictional. To reset, stop the server and delete the `data/` folder.
+That is all the website needs: no `.env` file, database server or Python. On first start the app creates `data/foodsphere-v2.db` and seeds demo data. The two demo donors' sales history is **real rows from the Kaggle food-waste dataset** (dates shifted to end yesterday); donations, organizations and users are fictional. To reset, stop the server and delete the `data/` folder.
 
 ### Demo accounts (password `Demo@1234`)
 
@@ -78,7 +78,7 @@ An analytics warehouse, separate from the app's transactional SQLite database, b
 | `dim_date`, `dim_food_category`, `dim_business_type`, `dim_weather`, `dim_waste_reason`, `dim_area`, `dim_organization` | shared dimensions | all sources |
 
 ```bash
-npm run py:setup     # once: Python packages into .venv
+npm run py:setup     # once: Python packages into .venv (needs Python 3.10+)
 npm run warehouse        # builds data/foodsphere_warehouse.duckdb and ml/warehouse/reports/*.csv
 ```
 

@@ -49,6 +49,12 @@ export async function signIn(email: string): Promise<Client> {
 }
 
 export const inHours = (h: number) => new Date(Date.now() + h * 3600_000).toISOString();
+/** Tomorrow at the given hour in Dhaka (UTC+6), so time-of-day rules (receiving hours) don't depend on when tests run. */
+export const tomorrowDhaka = (hour: number) => {
+  const d = new Date(Date.now() + 6 * 3_600_000 + 86_400_000);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hour - 6)).toISOString();
+};
+
 export const SAFETY = ['stored', 'not served', 'deadline verified', 'allergens complete'];
 export const donationBody = (over: Record<string, unknown> = {}) => ({
   item_name: 'E2E vegetable curry',

@@ -3,7 +3,7 @@
    CI:     .github/workflows/ci.yml does the same on every push.
    BASE_URL defaults to http://localhost:3000. Never point this at the live site: it creates and changes data. */
 
-import { BASE, Client, donationBody, finish, inHours, ok, signIn } from './lib';
+import { BASE, Client, donationBody, finish, inHours, ok, signIn, tomorrowDhaka } from './lib';
 void BASE;
 void inHours;
 
@@ -66,7 +66,10 @@ async function main() {
   ok(r.status === 200 && r.json?.id, `donation published (id ${r.json?.id}, ${r.json?.matches} eligible recipients)`);
   const id = Number(r.json?.id);
 
-  r = await donor.get(`/api/donations/${id}/matches`);
+  // Matching only counts recipients open before the food's deadline, so test it with a daytime window
+  // (run at night, the donation above is correctly matched to nobody: every recipient is closed).
+  r = await donor.post('/api/donations', donationBody({ item_name: 'E2E daytime rice', available_from: tomorrowDhaka(10), safe_until: tomorrowDhaka(16) }));
+  r = await donor.get(`/api/donations/${r.json?.id}/matches`);
   const matches = r.json?.matches ?? [];
   ok(r.status === 200 && matches.length > 0, `AI matching ranks recipients (${matches.length} eligible)`);
   ok(matches.every((m: any, i: number) => i === 0 || matches[i - 1].score >= m.score), 'matches are sorted by score');
