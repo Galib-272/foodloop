@@ -223,6 +223,30 @@ async function main() {
   r = await donor.get(`/app/donations/${id}`);
   ok(r.status === 200 && !r.text.includes('<script>alert(1)</script>') && !r.text.includes('<img src=x onerror'), 'HTML typed into a donation is escaped on the page');
 
+  console.log('\n— Sign-up reports every problem at once');
+  r = await new Client('203.0.113.160').post('/api/auth/register', { full_name: 'Q', email: 'bad', password: '12345678', confirm_password: 'different', role: 'donor', accept_terms: true });
+  const ef = r.json?.error?.fields ?? {};
+  ok(r.status === 400 && ef.password && ef.confirm_password && ef.email && ef.full_name, `all field errors in one answer: ${Object.keys(ef).join(', ')}`);
+  r = await new Client('203.0.113.161').post('/api/auth/register', { full_name: '', email: '', password: '', confirm_password: '', role: '', accept_terms: false });
+  ok(r.json?.error?.fields?.confirm_password === 'Confirm your password.', 'an empty confirmation is reported alongside the other errors');
+
+  console.log('\n— Public contact form');
+  const visitor = new Client('203.0.113.170');
+  r = await visitor.post('/api/contact', { name: 'A', email: 'x', topic: 'nope', message: 'short' });
+  ok(r.status === 400 && ['name', 'email', 'topic', 'message'].every((k) => r.json?.error?.fields?.[k]), 'contact form validates every field');
+  r = await visitor.post('/api/contact', { name: 'Rahim Uddin', email: 'rahim@example.com', topic: 'account', message: 'I cannot sign in to my donor account since yesterday, please help.' });
+  ok(r.status === 200 && /reached the FoodLoop team/.test(r.json?.message ?? ''), 'a visitor without an account can send a message');
+  r = await visitor.post('/api/contact', { name: 'Spam Bot', email: 'bot@example.com', topic: 'other', message: 'Buy cheap things now at our wonderful store today', website: 'http://spam.example' });
+  ok(r.status === 200, 'bots that fill the hidden field get a normal answer');
+  ok((await visitor.post('/api/contact', { name: 'Rahim Uddin', email: 'rahim@example.com', topic: 'account', message: 'Fourth message within half an hour, should be limited.' })).status === 429, 'the contact form is rate limited (3 per 30 minutes)');
+  let inbox = (await admin.get('/app/admin/reports')).text;
+  ok(inbox.includes('Rahim Uddin') && !inbox.includes('Spam Bot'), 'admins see the real message and not the bot message');
+  ok(((await admin.get('/api/notifications')).json?.notifications ?? []).some((n: any) => n.title === 'New contact message'), 'admins are notified of new contact messages');
+  const cid = inbox.match(/\/api\/admin\/contact-messages\/(\d+)/)?.[1];
+  ok((await rec.patch(`/api/admin/contact-messages/${cid}`, { status: 'handled' })).status === 403, 'only admins can handle contact messages');
+  ok((await admin.patch(`/api/admin/contact-messages/${cid}`, { status: 'handled' })).status === 200, 'admin marks the message handled');
+  ok((await admin.patch(`/api/admin/contact-messages/${cid}`, { status: 'handled' })).status === 404, 'handling twice is refused');
+
   console.log('\n— Demo data refresh');
   ok((await rec.get('/api/admin/demo-refresh')).status === 403 && (await rec.post('/api/admin/demo-refresh', {})).status === 403, 'only admins can refresh demo data');
   r = await admin.get('/api/admin/demo-refresh');
