@@ -9,12 +9,14 @@ export function InfoPage({
   intro,
   sections,
   updated,
+  children,
 }: {
   eyebrow: string;
   title: string;
   intro: string;
   sections: InfoSection[];
   updated?: string;
+  children?: React.ReactNode;
 }) {
   return (
     <>
@@ -51,6 +53,7 @@ export function InfoPage({
               </section>
             ))}
           </div>
+          {children}
         </div>
       </main>
       <Footer />

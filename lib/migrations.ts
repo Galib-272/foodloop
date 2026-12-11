@@ -25,6 +25,22 @@ export const MIGRATIONS: { id: number; name: string; sql: string }[] = [
     sql: `CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
           CREATE INDEX IF NOT EXISTS idx_password_resets_expires ON password_resets(expires_at);`,
   },
+  {
+    id: 3,
+    name: 'contact_messages table (public contact form, read by admins)',
+    sql: `CREATE TABLE IF NOT EXISTS contact_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL,
+            topic TEXT NOT NULL,
+            message TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'new',
+            handled_by INTEGER REFERENCES users(id),
+            handled_at TEXT,
+            created_at TEXT NOT NULL
+          );
+          CREATE INDEX IF NOT EXISTS idx_contact_messages_status ON contact_messages(status, created_at);`,
+  },
 ];
 
 export const LATEST_MIGRATION = MIGRATIONS[MIGRATIONS.length - 1]?.id ?? 0;

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ContactForm } from '@/components/site/contact-form';
 import { InfoPage } from '@/components/site/info-page';
 
 export const metadata: Metadata = { title: "Contact \u2014 FoodLoop" };
@@ -7,7 +8,7 @@ const sections = [
   {
     "heading": "Support",
     "body": [
-      "Signed-in users can reach the team from Help and Support in the app sidebar. Please include your registered email address and, where relevant, the donation ID."
+      "Use the form below — it works without an account, including when you cannot sign in. Signed-in users can also use Help and Support in the app sidebar. Please include, where relevant, the donation ID."
     ]
   },
   {
@@ -31,6 +32,8 @@ export default function ContactPage() {
       title="Contact"
       intro="We would like to hear from restaurants, markets, NGOs and volunteers who want to take part."
       sections={sections}
-    />
+    >
+      <ContactForm />
+    </InfoPage>
   );
 }
