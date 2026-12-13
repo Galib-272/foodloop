@@ -185,6 +185,6 @@ Files not needed online are listed in `.vercelignore`.
 
 ## Notes
 
-- No email service is configured. In development, password-reset links are printed in the terminal.
+- Password-reset emails are sent once `SMTP_USER` and `SMTP_PASS` (a Gmail App Password) or `RESEND_API_KEY` are set in Vercel; see `.env.example`. Without them the live site says email reset is not set up, and development prints the link in the terminal.
 - Session cookies are `Secure` when served over HTTPS. Set HTTPS and environment secrets in production.
 - The map view is a schematic of Dhaka areas (no external map tiles). Distances are straight-line estimates.
