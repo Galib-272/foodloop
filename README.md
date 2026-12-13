@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🥗 FoodLoop
+<img src="docs/banner.svg" alt="FoodLoop, Food Waste Zero: forecast surplus food, list it, match it and deliver it" width="100%" />
 
-### Predict surplus food before it's wasted, and get it to people who need it.
+<br />
 
 [![Live website](https://img.shields.io/badge/Live_website-open_FoodLoop-1e523a?style=for-the-badge&logo=vercel&logoColor=white)](https://foodloop-beta.vercel.app)
 [![Documentation](https://img.shields.io/badge/Docs-models,_data_&_AI-d97706?style=for-the-badge&logo=readthedocs&logoColor=white)](https://foodloop-beta.vercel.app/docs)
