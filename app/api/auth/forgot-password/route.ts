@@ -18,7 +18,7 @@ export const POST = handle(async (req) => {
   const dev = process.env.NODE_ENV !== 'production';
   // Production without an email service: say so plainly (same answer for every address, so nothing is revealed).
   if (!emailConfigured() && !dev) {
-    console.warn('[auth] password reset requested, but no email service is set up (SMTP_USER/SMTP_PASS or RESEND_API_KEY)');
+    console.warn('[auth] password reset requested, but no email service is set up (BREVO_API_KEY, SMTP_USER/SMTP_PASS or RESEND_API_KEY)');
     return { ok: true, message: UNAVAILABLE };
   }
   const user = getDb().prepare('SELECT id, full_name FROM users WHERE email = ?').get(email);

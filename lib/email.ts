@@ -1,16 +1,19 @@
 import nodemailer from 'nodemailer';
 
 /**
- * Transactional email. Two ways to turn it on (set in Vercel → Settings → Environment Variables):
+ * Transactional email. Three ways to turn it on (set in Vercel → Settings → Environment Variables):
+ *  - Brevo (easiest): BREVO_API_KEY only. The sender is the account's confirmed sender address (looked up once),
+ *    or BREVO_SENDER if set. Free plan: 300 emails a day, no domain needed.
  *  - SMTP, e.g. a Gmail account: SMTP_USER + SMTP_PASS (a Google "App Password", not the account password).
  *    SMTP_HOST / SMTP_PORT default to Gmail (smtp.gmail.com, 465). Works for any recipient without owning a domain.
  *  - Resend: RESEND_API_KEY, plus EMAIL_FROM on a domain verified in Resend (without one, Resend only delivers to
  *    the Resend account's own address).
- * SMTP wins when both are set. Without either, nothing is sent and callers fall back to their own behaviour.
+ * Brevo, then SMTP, then Resend: the first one configured is used. Without either, nothing is sent and callers fall back to their own behaviour.
  */
 const smtpConfigured = () => !!(process.env.SMTP_USER && process.env.SMTP_PASS);
-export const emailConfigured = () => smtpConfigured() || !!process.env.RESEND_API_KEY;
-export const emailProvider = () => (smtpConfigured() ? 'smtp' : process.env.RESEND_API_KEY ? 'resend' : 'none');
+export const emailConfigured = () => !!process.env.BREVO_API_KEY || smtpConfigured() || !!process.env.RESEND_API_KEY;
+export const emailProvider = () =>
+  process.env.BREVO_API_KEY ? 'brevo' : smtpConfigured() ? 'smtp' : process.env.RESEND_API_KEY ? 'resend' : 'none';
 
 type Message = { to: string; subject: string; text: string; html: string };
 
@@ -30,6 +33,42 @@ async function sendSmtp(msg: Message): Promise<boolean> {
   return true;
 }
 
+const brevoApi = () => process.env.BREVO_API_URL || 'https://api.brevo.com/v3';
+let brevoSender: Promise<{ name: string; email: string }> | null = null;
+
+/** The sender Brevo will accept: BREVO_SENDER, or the first active sender on the account (the sign-up address). */
+function getBrevoSender() {
+  if (process.env.BREVO_SENDER) return Promise.resolve({ name: 'FoodLoop', email: process.env.BREVO_SENDER });
+  brevoSender ??= fetch(`${brevoApi()}/senders`, {
+    headers: { 'api-key': String(process.env.BREVO_API_KEY), accept: 'application/json' },
+    signal: AbortSignal.timeout(8000),
+  })
+    .then(async (r) => {
+      if (!r.ok) throw Object.assign(new Error('senders lookup failed'), { code: `HTTP ${r.status}` });
+      const { senders = [] } = (await r.json()) as { senders?: { email: string; active?: boolean }[] };
+      const sender = senders.find((x) => x.active !== false) ?? senders[0];
+      if (!sender) throw Object.assign(new Error('no sender'), { code: 'NO_CONFIRMED_SENDER' });
+      return { name: 'FoodLoop', email: sender.email };
+    })
+    .catch((e) => {
+      brevoSender = null; // try again next time
+      throw e;
+    });
+  return brevoSender;
+}
+
+async function sendBrevo(msg: Message): Promise<boolean> {
+  const sender = await getBrevoSender();
+  const r = await fetch(`${brevoApi()}/smtp/email`, {
+    method: 'POST',
+    headers: { 'api-key': String(process.env.BREVO_API_KEY), 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ sender, to: [{ email: msg.to }], subject: msg.subject, htmlContent: msg.html, textContent: msg.text }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!r.ok) console.error('[email] Brevo refused the message with status', r.status);
+  return r.ok;
+}
+
 async function sendResend(msg: Message): Promise<boolean> {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -44,7 +83,8 @@ async function sendResend(msg: Message): Promise<boolean> {
 export async function sendEmail(msg: Message): Promise<boolean> {
   if (!emailConfigured()) return false;
   try {
-    const ok = smtpConfigured() ? await sendSmtp(msg) : await sendResend(msg);
+    const provider = emailProvider();
+    const ok = provider === 'brevo' ? await sendBrevo(msg) : provider === 'smtp' ? await sendSmtp(msg) : await sendResend(msg);
     if (ok) console.log(`[email] sent "${msg.subject}" via ${emailProvider()}`); // never log the address or the body
     return ok;
   } catch (e) {
