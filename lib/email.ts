@@ -39,17 +39,25 @@ let brevoSender: Promise<{ name: string; email: string }> | null = null;
 /** The sender Brevo will accept: BREVO_SENDER, or the first active sender on the account (the sign-up address). */
 function getBrevoSender() {
   if (process.env.BREVO_SENDER) return Promise.resolve({ name: 'FoodLoop', email: process.env.BREVO_SENDER });
-  brevoSender ??= fetch(`${brevoApi()}/senders`, {
-    headers: { 'api-key': String(process.env.BREVO_API_KEY), accept: 'application/json' },
-    signal: AbortSignal.timeout(8000),
-  })
-    .then(async (r) => {
-      if (!r.ok) throw Object.assign(new Error('senders lookup failed'), { code: `HTTP ${r.status}` });
+  const get = (path: string) =>
+    fetch(`${brevoApi()}${path}`, {
+      headers: { 'api-key': String(process.env.BREVO_API_KEY), accept: 'application/json' },
+      signal: AbortSignal.timeout(8000),
+    });
+  brevoSender ??= (async () => {
+    // A confirmed sender on the account; failing that, the account's own (sign-up) address, which Brevo confirms.
+    const r = await get('/senders');
+    if (r.ok) {
       const { senders = [] } = (await r.json()) as { senders?: { email: string; active?: boolean }[] };
       const sender = senders.find((x) => x.active !== false) ?? senders[0];
-      if (!sender) throw Object.assign(new Error('no sender'), { code: 'NO_CONFIRMED_SENDER' });
-      return { name: 'FoodLoop', email: sender.email };
-    })
+      if (sender) return { name: 'FoodLoop', email: sender.email };
+    }
+    const a = await get('/account');
+    if (!a.ok) throw Object.assign(new Error('sender lookup failed'), { code: `HTTP ${r.status}/${a.status}` });
+    const { email } = (await a.json()) as { email?: string };
+    if (!email) throw Object.assign(new Error('no sender'), { code: 'NO_CONFIRMED_SENDER' });
+    return { name: 'FoodLoop', email };
+  })()
     .catch((e) => {
       brevoSender = null; // try again next time
       throw e;
