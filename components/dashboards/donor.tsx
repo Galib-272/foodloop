@@ -39,7 +39,7 @@ export function DonorDashboard({ user }: { user: SessionUser }) {
         <StatCard label="Predicted Leftover Today" icon={LineChart} tone={d.chart.next?.level === 'High' ? 'red' : 'green'} href="/app/forecast"
           value={d.chart.next ? `${d.chart.next.lower}–${d.chart.next.upper} units` : '—'}
           hint={d.chart.next ? `Waste risk: ${d.chart.next.level} · AI estimate for ${fmtDate(d.chart.next.date)}` : 'Forecasting unavailable'} />
-        <StatCard label="Active Donations" icon={HandHeart} value={d.active.length} hint="Available to collected" href="/app/donations" />
+        <StatCard label="Active Donations" icon={HandHeart} value={d.active.length} hint="From available to collected" href="/app/donations" />
         <StatCard label="Completed Donations" icon={CheckCircle2} tone="green" value={s.delivered ?? 0} hint={`${formatTotals(d.analytics.delivered)} confirmed delivered`} href="/app/history" />
         <StatCard label="Food Waste Recorded" icon={Trash2} tone="amber" value={formatTotals(d.analytics.waste30)} hint="Last 30 days, from your records" href="/app/inventory" />
       </Stagger>
