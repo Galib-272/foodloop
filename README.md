@@ -7,6 +7,7 @@
 [![Live website](https://img.shields.io/badge/Live_website-open_FoodLoop-1e523a?style=for-the-badge&logo=vercel&logoColor=white)](https://foodloop-beta.vercel.app)
 [![Documentation](https://img.shields.io/badge/Docs-models,_data_&_AI-d97706?style=for-the-badge&logo=readthedocs&logoColor=white)](https://foodloop-beta.vercel.app/docs)
 [![Health](https://img.shields.io/badge/Health-check-2a9d8f?style=for-the-badge&logo=statuspage&logoColor=white)](https://foodloop-beta.vercel.app/api/health)
+[![How to use](https://img.shields.io/badge/How_to_use-step_by_step_guide-e9c46a?style=for-the-badge&logo=readthedocs&logoColor=black)](HOW_TO_USE.md)
 
 ![Next.js 15](https://img.shields.io/badge/Next.js_15-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white)
@@ -81,6 +82,20 @@ Open **[foodloop-beta.vercel.app](https://foodloop-beta.vercel.app)** and sign i
 | 🛡️ Administrator | `admin@foodsphere.test` | Verify organizations, **ML Model Monitoring**, **Audit Logs** |
 
 The demo data refreshes itself every night, so there are always open donations to try. The demo emails end in `@foodsphere.test` because FoodSphere AI is the project's domain.
+
+## 📖 New here? Follow the how-to-use guide
+
+**[`HOW_TO_USE.md`](HOW_TO_USE.md)** follows **one donation from start to finish** in 15 short steps, telling you **where to click and what to type** for every role:
+
+| Part | Who | What happens |
+| --- | --- | --- |
+| 🛠️ **Setup (once)** | Recipient → Administrator → Donor → Administrator → Volunteer | Create the accounts, describe the kitchen and the restaurant, verify both |
+| 📈 **Forecast and list** | Donor | **AI Surplus Forecast** → **Create Donation** with **Quick fill with AI** → **Publish Donation** |
+| 🙋 **Request and accept** | Recipient → Donor | **View & request** → **Request Donation** → **Accept** |
+| 🚲 **Collect and deliver** | Donor → Volunteer | **Schedule Collection** with a volunteer → **Accept task** → **Confirm pickup** → **Record delivery** |
+| ✅ **Confirm** | Recipient | **Confirm Receipt** → the donation is **Delivered** |
+
+It also covers what else each role can do, and ends with a **quick fixes** table for the usual problems: waiting for verification, empty matches late at night, pickup times after the deadline, and too many sign-in attempts.
 
 ## ✨ Features
 
