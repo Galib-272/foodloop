@@ -196,6 +196,9 @@ async function main() {
   ok((await fresh.post('/api/auth/register', { full_name: 'Dup', email, password: 'Start1234', confirm_password: 'Start1234', role: 'donor', accept_terms: true })).status === 409, 'the same email cannot register twice');
   r = await fresh.get('/app');
   ok([302, 307].includes(r.status) && /onboarding/.test(r.headers.get('location') ?? ''), 'the app sends an un-onboarded donor to onboarding');
+  r = await fresh.get('/onboarding');
+  ok(r.status === 200 && r.text.includes('Tell us about your business') && r.text.includes('organization_name') && !r.text.includes('This page could not load'),
+    'the onboarding form renders for a new donor');
   for (const path of ['/app/donations/new', '/app/analytics', '/app/settings']) {
     r = await fresh.get(path);
     ok([302, 307].includes(r.status) && /onboarding/.test(r.headers.get('location') ?? ''), `${path} also sends an un-onboarded donor to onboarding`);

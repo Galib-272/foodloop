@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { Logo } from '@/components/site/logo';
-import { OrgForm, emptyOrg } from '@/components/org/org-form';
+import { OrgForm } from '@/components/org/org-form';
+import { emptyOrg } from '@/components/org/org-defaults';
 import { requireUser } from '@/lib/auth';
 import { getOrgByUser } from '@/lib/orgs';
 

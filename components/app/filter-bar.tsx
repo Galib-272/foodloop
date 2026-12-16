@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { selectClass } from '@/components/forms/field';
+import { selectClass } from '@/components/forms/styles';
 
 export type FilterSelect = { name: string; label: string; options: { value: string; label: string }[]; value?: string };
 

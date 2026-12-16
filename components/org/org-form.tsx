@@ -18,42 +18,11 @@ import {
   STORAGE_LABEL,
 } from '@/lib/constants';
 import { useToast } from '@/hooks/use-toast';
+import { emptyOrg, type OrgFormValues } from './org-defaults';
 
-export type OrgFormValues = {
-  organization_name: string;
-  organization_type: string;
-  address: string;
-  area: string;
-  latitude: number | null;
-  longitude: number | null;
-  phone: string;
-  contact_person: string;
-  operating_hours_open: string;
-  operating_hours_close: string;
-  verification_details: string;
-  accepted_categories: string[];
-  storage_capabilities: string[];
-  receiving_capacity: number | string;
-  required_quantity: number | string;
-};
+export { emptyOrg, type OrgFormValues };
 
-export const emptyOrg: OrgFormValues = {
-  organization_name: '',
-  organization_type: '',
-  address: '',
-  area: '',
-  latitude: null,
-  longitude: null,
-  phone: '',
-  contact_person: '',
-  operating_hours_open: '09:00',
-  operating_hours_close: '21:00',
-  verification_details: '',
-  accepted_categories: [],
-  storage_capabilities: ['ambient'],
-  receiving_capacity: '',
-  required_quantity: '',
-};
+
 
 export function OrgForm({
   kind,
